@@ -34,11 +34,14 @@ export default defineConfig({
     video: "retain-on-failure",
   },
   projects: [
+    // Creates test accounts and stores the admin session (tests/.auth, git-ignored).
+    { name: "setup", testMatch: "setup/**/*.setup.ts", use: { ...devices["Desktop Chrome"] } },
     // HTTP/DB contract tests: no browser viewport involved, run once.
-    { name: "api", testMatch: "api/**/*.spec.ts" },
+    { name: "api", testMatch: "api/**/*.spec.ts", dependencies: ["setup"] },
     ...Object.entries(viewports).map(([name, viewport]) => ({
       name,
       testMatch: "e2e/**/*.spec.ts",
+      dependencies: ["setup"],
       use: {
         ...devices["Desktop Chrome"],
         viewport,

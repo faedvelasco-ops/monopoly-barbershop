@@ -9,13 +9,13 @@ export interface TestBarber {
   name: string;
 }
 
-type Fixtures = {
+export type TestFixtures = {
   /** Creates barbers owned by this test (Sunday-only hours) and deletes everything they touched afterwards. */
   createBarber: (options?: { opens?: string; closes?: string }) => Promise<TestBarber>;
   settings: Awaited<ReturnType<typeof getBookingSettings>>;
 };
 
-export const test = base.extend<Fixtures>({
+export const test = base.extend<TestFixtures>({
   settings: async ({}, use) => {
     await use(await getBookingSettings());
   },

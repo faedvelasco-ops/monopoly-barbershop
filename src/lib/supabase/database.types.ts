@@ -276,6 +276,33 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          active: boolean
+          created_at: string
+          full_name: string
+          id: string
+          role: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          full_name?: string
+          id: string
+          role: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          full_name?: string
+          id?: string
+          role?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       schedule_blocks: {
         Row: {
           barber_id: string | null
@@ -358,6 +385,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_set_appointment_status: {
+        Args: {
+          p_appointment_id: string
+          p_status: Database["public"]["Enums"]["appointment_status"]
+        }
+        Returns: {
+          id: string
+          status: Database["public"]["Enums"]["appointment_status"]
+          updated_at: string
+        }[]
+      }
       create_booking: {
         Args: {
           p_barber_ids: string[]
@@ -385,6 +423,7 @@ export type Database = {
           starts_at: string
         }[]
       }
+      is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
       appointment_status: "pending" | "confirmed" | "cancelled" | "completed"

@@ -88,3 +88,7 @@ No intentes implementar toda la plataforma en una sola respuesta.
 - Las tablas nuevas no reciben permisos por defecto. Concede `grant`s explícitos de mínimo privilegio y activa RLS.
 - `SUPABASE_SECRET_KEY` y `createAdminClient()` solo se usan en código de servidor (`server-only`) y detrás de validación de la petición.
 - Los tests de API crean sus datos con el fixture `createBarber` (`tests/support/fixtures.ts`). No mutes datos del seed en los tests.
+- Revisa la salida `[WebServer]` de Playwright: los tests pueden pasar aunque el servidor registre errores (pasó con `Date.now()` en el prerender del panel).
+- Para textos que también aparecen dentro de botones, usa `getByText(…, { exact: true })`: por defecto busca una subcadena sin distinguir mayúsculas ("Completada" coincide con "Marcar completada").
+- Los tests del panel reutilizan la sesión de `tests/.auth/admin.json` (proyecto `setup`). No cierres esa sesión en un test; si necesitas probar "Salir", inicia una sesión propia.
+- Las páginas del panel leen la sesión mediante `getAdminAccess()` (`src/features/admin/auth.ts`), siempre dentro de `<Suspense>`.

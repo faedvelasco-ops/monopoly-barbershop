@@ -48,7 +48,7 @@ No codificar precios, duraciones ni horarios ficticios como si fueran datos real
 - Automatizable: sí/no/parcial
 - Observaciones:
 
-## Trazabilidad (actualizada en el Sprint 2)
+## Trazabilidad (actualizada en el Sprint 3)
 
 | ID | Estado | Dónde se cubre |
 |---|---|---|
@@ -66,9 +66,11 @@ No codificar precios, duraciones ni horarios ficticios como si fueran datos real
 | TC-012 | ✅ Automatizado | UI: `booking.spec.ts` · API: `bookings.spec.ts` |
 | TC-013 | ✅ Automatizado | API: reintento secuencial y 5 envíos simultáneos idénticos |
 | TC-014 | ✅ Automatizado | API: 10 solicitudes concurrentes · BD: inserción directa rechazada (`security.spec.ts`) |
-| TC-015–TC-017 | ⏳ Sprint 3 | Panel de administración |
-| TC-018 | 🟡 Parcial | Nivel BD: una cita cancelada libera el horario (`security.spec.ts`). Falta la UI del admin (Sprint 3). |
+| TC-015 | ✅ Automatizado | `tests/e2e/admin.spec.ts` (incluye volver al destino pedido) |
+| TC-016 | ✅ Automatizado | `admin.spec.ts`: mismo mensaje para contraseña errónea y correo inexistente |
+| TC-017 | ✅ Automatizado | UI: `admin.spec.ts` (persistencia + historial) · BD: transiciones inválidas y auditoría en `tests/api/admin-security.spec.ts` |
+| TC-018 | ✅ Automatizado | UI con doble confirmación + el horario vuelve a ofrecerse (`admin.spec.ts`) · BD (`security.spec.ts`) |
 | TC-019 | 🟡 Parcial | Manifest e iconos (`pwa.spec.ts`). Service worker en el Sprint 4. |
 | TC-020 | 🟡 Parcial | Confirmación bloqueada sin conexión (`booking.spec.ts`, PWA-006). Fallback offline en el Sprint 4. |
 
-Comprobaciones adicionales: accesibilidad WCAG 2.1 AA con axe (`a11y.spec.ts` y pasos de reserva), RLS y permisos con la clave pública (`security.spec.ts`), y resaltado visual de la selección.
+Comprobaciones adicionales: autorización del panel sin pasar por la UI (usuario sin rol, anónimo, registro público bloqueado, rol retirado en caliente, redirección abierta, cierre de sesión solo en un dispositivo); accesibilidad WCAG 2.1 AA con axe (`a11y.spec.ts` y pasos de reserva), RLS y permisos con la clave pública (`security.spec.ts`), y resaltado visual de la selección.

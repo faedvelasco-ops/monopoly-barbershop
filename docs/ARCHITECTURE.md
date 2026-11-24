@@ -48,7 +48,7 @@ Playwright se ejecuta contra un entorno de pruebas desplegado o local, no contra
 > - `appointments` añade `blocked_until` (fin + margen, T-018), `idempotency_key` única, un snapshot de `service_name`/`price_cents` y la restricción `appointments_no_overlap`.
 > - `customers.phone` es único, en formato E.164.
 > - Nueva tabla `booking_settings` (fila única) con zona horaria y reglas de agenda.
-> - `profiles` y los roles de administrador llegan en el Sprint 3.
+> - Sprint 3: `profiles` (rol `admin`), `is_admin()`, políticas RLS de solo lectura para admins y `admin_set_appointment_status()` como única vía de escritura, auditada en `appointment_events`.
 
 ### `profiles`
 - `id` UUID, referencia al usuario de Auth.

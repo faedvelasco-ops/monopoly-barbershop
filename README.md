@@ -19,6 +19,14 @@ pnpm db:env         # genera .env.local con las claves locales
 
 La app, el build y las pruebas necesitan Supabase en marcha: las páginas del catálogo se prerenderizan leyendo la base de datos.
 
+## Panel de administración
+
+`/admin` (agenda diaria, detalle de cita, confirmar, completar y cancelar). No hay registro público; las cuentas se crean así:
+
+```bash
+pnpm admin:create --email persona@barberia.mx --name "Nombre"   # pide la contraseña (mín. 12)
+```
+
 ## Comandos
 
 ```bash

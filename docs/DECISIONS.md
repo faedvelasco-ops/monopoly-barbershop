@@ -27,6 +27,8 @@ Al confirmar o cambiar una decisión, actualizar también `REQUIREMENTS.md` u `O
 | D-012 | Moneda MXN y formato `es-MX` como placeholders (`siteConfig.currency`). Servicios, precios, barberos y contacto de ejemplo viven en `src/features/catalog/placeholder-data.ts` y la UI los marca como "de ejemplo". | PROVISIONAL | OQ #3, #21 |
 | D-013 | Zona horaria y reglas de agenda en `public.booking_settings` (fuente única). Contacto en `siteConfig.contact`. Prefijo telefónico por defecto `+52`. | PROVISIONAL | OQ #12, #27 |
 | D-014 | En el paso de fecha se preselecciona el primer día con horario. Las horas se agrupan en mañana, tarde y noche. Los días sin horario aparecen deshabilitados, con "(cerrado)" en su nombre accesible. | PROVISIONAL | UX, a validar con el cliente |
+| D-015 | Acceso al panel con correo y contraseña (Supabase Auth), sin registro público. | PROVISIONAL (propuesto en el Sprint 3, sin respuesta del cliente) | ADM-001, OQ #13–14 |
+| D-016 | Agenda diaria en lista con filtro por barbero y navegación por días. Sin vista semanal en el MVP. Reprogramar (ADM-007) queda pendiente. | PROVISIONAL | OQ #17, ADM-007 |
 | D-011 | Nombre "Barbería Studio" y textos como placeholders, marcados con `PLACEHOLDER` en `src/config/site.ts`. | PROVISIONAL | OQ #18 |
 
 ## Técnicas
@@ -55,4 +57,10 @@ Al confirmar o cambiar una decisión, actualizar también `REQUIREMENTS.md` u `O
 | T-021 | `fieldset { min-inline-size: 0 }` global. | ACEPTADA | Por defecto el fieldset crecía al ancho de la tira de días (2256 px en un móvil de 390 px). Detectado por E2E. |
 | T-022 | `/reservar` carga datos frescos en cada petición (`connection()` dentro de `Suspense`). Las páginas de marketing usan `use cache`. | ACEPTADA | Un barbero o servicio desactivado no debe poder reservarse ni un minuto después. |
 | T-023 | La clave de idempotencia se genera al entrar en "Tus datos" y se reutiliza en los reintentos de ese envío. | ACEPTADA | Un doble clic o un reintento por red nunca duplica la cita. |
+| T-024 | Autorización del panel en tres capas. (1) `proxy.ts` refresca la sesión y redirige si no hay sesión; es solo una comprobación rápida. (2) `getAdminAccess()` valida contra el servidor de Auth y comprueba `is_admin()`. (3) RLS y `admin_set_appointment_status()` en la BD son la autoridad. | ACEPTADA | SEC-002: ocultar botones no es autorización. |
+| T-025 | "Salir" usa `signOut({ scope: "local" })`. | ACEPTADA | El valor por defecto (`global`) cerraba la sesión del admin en todos sus dispositivos. Detectado por E2E. |
+| T-026 | El registro público se desactiva con `[auth] enable_signup = false`. `[auth.email] enable_signup` debe seguir en `true`. | ACEPTADA | En Supabase este segundo flag desactiva el proveedor de correo entero, incluido el login. |
+| T-027 | Los estados terminales (`completed`, `cancelled`) no se reabren. | ACEPTADA | Reabrir una cancelada podría chocar con una reserva hecha después en ese horario. |
+| T-028 | El panel llama a `connection()` antes de leer la sesión. | ACEPTADA | Con Cache Components, `Date.now()` (que usan "hoy" y las comprobaciones de caducidad de tokens) falla en el prerender aunque haya cookies. Los tests pasaban pero el servidor registraba errores. |
+| T-029 | Las cuentas de admin se crean con `pnpm admin:create`. La contraseña viene de `ADMIN_PASSWORD` o se pide por consola, nunca como argumento. | ACEPTADA | Evita que quede en el historial del shell. Mínimo 12 caracteres. |
 | T-019 | Rate limiting de `POST /api/bookings` pendiente. Hoy solo hay honeypot. | PENDIENTE (Sprint 4) | Necesita un almacén compartido (p. ej. Upstash o Postgres). Hacerlo en memoria no funciona en serverless. |
