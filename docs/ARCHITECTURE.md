@@ -41,6 +41,15 @@ Playwright se ejecuta contra un entorno de pruebas desplegado o local, no contra
 - `shared`: componentes, validaciones, tipos y utilidades.
 
 ## 4. Modelo de datos inicial
+
+> **Implementado en el Sprint 2.** La fuente de verdad es `supabase/migrations/`. Diferencias con la propuesta original:
+> - `business_hours` se convirtió en `opening_hours` con `barber_id` opcional (nulo = horario general) (T-017).
+> - `barber_schedule_overrides` se convirtió en `schedule_blocks` (bloqueos con `barber_id` opcional). Las `special_hours` quedan pendientes.
+> - `appointments` añade `blocked_until` (fin + margen, T-018), `idempotency_key` única, un snapshot de `service_name`/`price_cents` y la restricción `appointments_no_overlap`.
+> - `customers.phone` es único, en formato E.164.
+> - Nueva tabla `booking_settings` (fila única) con zona horaria y reglas de agenda.
+> - `profiles` y los roles de administrador llegan en el Sprint 3.
+
 ### `profiles`
 - `id` UUID, referencia al usuario de Auth.
 - `full_name`.

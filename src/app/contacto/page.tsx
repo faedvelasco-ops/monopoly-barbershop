@@ -3,7 +3,8 @@ import { Container } from "@/components/ui/container";
 import { PlaceholderArt } from "@/components/ui/placeholder-art";
 import { PlaceholderNotice } from "@/components/ui/placeholder-notice";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getBusinessHours, getContactInfo } from "@/features/catalog/queries";
+import { siteConfig } from "@/config/site";
+import { getBusinessHours } from "@/features/catalog/queries";
 import { BookingCta } from "@/features/marketing/components/booking-cta";
 import { ContactDetails } from "@/features/marketing/components/contact-details";
 import { HoursList } from "@/features/marketing/components/hours-list";
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const [contact, hours] = await Promise.all([getContactInfo(), getBusinessHours()]);
+  const hours = await getBusinessHours();
+  const { contact } = siteConfig;
 
   return (
     <>

@@ -83,3 +83,8 @@ No intentes implementar toda la plataforma en una sola respuesta.
 - No pongas `backdrop-filter` ni `transform` en ancestros de elementos `position: fixed`: crean un nuevo bloque contenedor.
 - Comandos de verificación: `pnpm check`, `pnpm build`, `pnpm test:smoke`. Si el puerto 3000 está ocupado, usa `PORT=3100`.
 - Registra las suposiciones y decisiones en `docs/DECISIONS.md`.
+- Supabase local (`pnpm db:start`, `pnpm db:env`) debe estar en marcha para `pnpm build` y las pruebas.
+- Los cambios de esquema van siempre en una migración nueva dentro de `supabase/migrations/`; nunca edites una migración ya commiteada. Después ejecuta `pnpm db:reset` y `pnpm db:types`.
+- Las tablas nuevas no reciben permisos por defecto. Concede `grant`s explícitos de mínimo privilegio y activa RLS.
+- `SUPABASE_SECRET_KEY` y `createAdminClient()` solo se usan en código de servidor (`server-only`) y detrás de validación de la petición.
+- Los tests de API crean sus datos con el fixture `createBarber` (`tests/support/fixtures.ts`). No mutes datos del seed en los tests.

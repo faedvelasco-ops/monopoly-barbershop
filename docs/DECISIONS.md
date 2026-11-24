@@ -25,6 +25,7 @@ Al confirmar o cambiar una decisión, actualizar también `REQUIREMENTS.md` u `O
 |---|---|---|---|
 | D-010 | Dirección visual: fondo carbón (`ink`) con acento latón (`brass`). Tipografía Fraunces para títulos e Inter para texto. Tokens en `src/app/globals.css`. | ACEPTADA (provisional hasta tener la marca del cliente) | OQ #19 |
 | D-012 | Moneda MXN y formato `es-MX` como placeholders (`siteConfig.currency`). Servicios, precios, barberos y contacto de ejemplo viven en `src/features/catalog/placeholder-data.ts` y la UI los marca como "de ejemplo". | PROVISIONAL | OQ #3, #21 |
+| D-013 | Zona horaria y reglas de agenda en `public.booking_settings` (fuente única). Contacto en `siteConfig.contact`. Prefijo telefónico por defecto `+52`. | PROVISIONAL | OQ #12, #27 |
 | D-011 | Nombre "Barbería Studio" y textos como placeholders, marcados con `PLACEHOLDER` en `src/config/site.ts`. | PROVISIONAL | OQ #18 |
 
 ## Técnicas
@@ -44,3 +45,9 @@ Al confirmar o cambiar una decisión, actualizar también `REQUIREMENTS.md` u `O
 | T-011 | Accesibilidad automática con axe (WCAG 2.1 A/AA) en E2E. El token `--color-subtle` se subió a `#86868e` para cumplir 4.5:1 en todas las superficies. | ACEPTADA | UX-004. axe detectó contraste insuficiente (3.5:1). |
 | T-012 | Las páginas leen el catálogo mediante consultas asíncronas (`src/features/catalog/queries.ts`). En el Sprint 2 se cambia la fuente a Supabase sin tocar la UI. | ACEPTADA | Cambio de fuente de datos con impacto mínimo. |
 | T-013 | Iconos PWA generados con `pnpm icons` a partir del monograma provisional. | ACEPTADA | Reproducible cuando llegue el logo. |
+| T-014 | Validación de reservas en dos capas. (1) `POST /api/bookings` comprueba las reglas de negocio con el mismo motor que generó los horarios. (2) `create_booking()` y la restricción `appointments_no_overlap` garantizan atomicidad, que no haya solapes e idempotencia. La capa 2 es la autoridad. | ACEPTADA | Una sola implementación de las reglas de horario y una garantía real contra carreras. |
+| T-015 | Permisos explícitos de mínimo privilegio. `anon`/`authenticated` solo pueden hacer `SELECT` sobre `services`, `barbers` y `opening_hours`, filtrado por RLS. `create_booking` y `get_busy_intervals` solo los ejecuta `service_role`. | ACEPTADA | Supabase ya no concede permisos por defecto. Llamar al RPC con la clave pública se saltaría la validación. |
+| T-016 | Aislamiento de datos en tests: cada test de API crea sus propios barberos, que solo trabajan los domingos (día cerrado en el seed), y los borra al terminar. | ACEPTADA | Paralelismo sin colisiones ni dependencia del orden. |
+| T-017 | `opening_hours.barber_id` nulo = horario general. Si un barbero tiene filas propias, solo se usan esas. | ACEPTADA | Cubre OQ #5 sin otra tabla. |
+| T-018 | El margen entre citas se guarda por cita en `blocked_until`. La restricción de exclusión usa `[starts_at, blocked_until)`. | ACEPTADA | Una restricción de exclusión no puede leer la configuración. Así un cambio de margen no invalida citas existentes. |
+| T-019 | Rate limiting de `POST /api/bookings` pendiente. Hoy solo hay honeypot. | PENDIENTE (Sprint 4) | Necesita un almacén compartido (p. ej. Upstash o Postgres). Hacerlo en memoria no funciona en serverless. |

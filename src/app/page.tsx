@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/container";
 import { PlaceholderArt } from "@/components/ui/placeholder-art";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { siteConfig } from "@/config/site";
-import { getActiveBarbers, getBusinessHours, getContactInfo, getFeaturedServices } from "@/features/catalog/queries";
+import { getActiveBarbers, getBusinessHours, getFeaturedServices } from "@/features/catalog/queries";
 import { BarberCard } from "@/features/marketing/components/barber-card";
 import { BookingCta } from "@/features/marketing/components/booking-cta";
 import { HoursList } from "@/features/marketing/components/hours-list";
@@ -24,11 +24,11 @@ const gallery = [
 ];
 
 export default async function HomePage() {
-  const [services, barbers, hours, contact] = await Promise.all([
+  const { contact } = siteConfig;
+  const [services, barbers, hours] = await Promise.all([
     getFeaturedServices(),
     getActiveBarbers(),
     getBusinessHours(),
-    getContactInfo(),
   ]);
 
   return (
