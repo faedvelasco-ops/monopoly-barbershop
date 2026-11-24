@@ -88,6 +88,8 @@ No intentes implementar toda la plataforma en una sola respuesta.
 - Las tablas nuevas no reciben permisos por defecto. Concede `grant`s explícitos de mínimo privilegio y activa RLS.
 - `SUPABASE_SECRET_KEY` y `createAdminClient()` solo se usan en código de servidor (`server-only`) y detrás de validación de la petición.
 - Los tests de API crean sus datos con el fixture `createBarber` (`tests/support/fixtures.ts`). No mutes datos del seed en los tests.
+- Toda reserva de test con `barberId: "any"` debe usar el fixture `anyBarberWindow` (franja reservada del domingo 22:00–23:59, exclusiva entre workers). `createBarber` no permite horarios en esa franja (DC-14).
+- No ejecutes la suite contra la misma BD mientras alguien usa la app (por ejemplo, `next dev` y reservas manuales): las pruebas asumen datos controlados.
 - Revisa la salida `[WebServer]` de Playwright: los tests pueden pasar aunque el servidor registre errores (pasó con `Date.now()` en el prerender del panel).
 - Para textos que también aparecen dentro de botones, usa `getByText(…, { exact: true })`: por defecto busca una subcadena sin distinguir mayúsculas ("Completada" coincide con "Marcar completada").
 - Los tests del panel reutilizan la sesión de `tests/.auth/admin.json` (proyecto `setup`). No cierres esa sesión en un test; si necesitas probar "Salir", inicia una sesión propia.

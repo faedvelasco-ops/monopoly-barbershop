@@ -16,7 +16,7 @@ Registro vivo de los defectos y riesgos encontrados en auditorías y pruebas, co
 | DC-08 | Media | CERRADO (pruebas creadas; derivó en DC-13, ya corregido) | TC-014 y TC-013 no ejercitaban los manejadores de carrera de `create_booking` | `tests/api/db-concurrency.spec.ts` (T-01 a T-04) |
 | DC-12 | Baja | ABIERTO | Retirar el rol a un administrador durante un render en curso provoca un 500 en lugar de "Sin acceso" | ver abajo |
 | DC-13 | Media | CORREGIDO | Las inserciones simultáneas en el mismo horario podían acabar en `40P01 deadlock detected` (→ 500) en lugar de `slot_taken` (→ 409) | migración `20261126000000_booking_barber_lock.sql`, T-032 |
-| DC-14 | Media | ABIERTO | RP-04 confirmado: "cualquier barbero" asigna barberos de tests paralelos y su limpieza borra la cita (500 en la prueba) | ver abajo |
+| DC-14 | Media | CORREGIDO | RP-04 confirmado: "cualquier barbero" asignaba barberos de tests paralelos (500 en la prueba y fallo de clave foránea en la limpieza ajena) | fixture `anyBarberWindow`, T-033 |
 
 Los hallazgos DC-03 a DC-07, DC-09 a DC-11 y RP-01 a RP-17 siguen `ABIERTO` según el informe de auditoría.
 
@@ -99,12 +99,24 @@ Los hallazgos DC-03 a DC-07, DC-09 a DC-11 y RP-01 a RP-17 siguen `ABIERTO` seg�
 ## DC-14 · Interferencia entre tests por "cualquier barbero" (RP-04 confirmado)
 
 - **Severidad:** media (fiabilidad de la suite).
-- **Estado:** ABIERTO.
-- **Archivos:**
-  - `tests/support/fixtures.ts` (todos los barberos de prueba tienen `sort_order 1000` y horario de domingo);
-  - `tests/api/bookings.spec.ts` (test de "cualquier barbero").
-- **Descripción:** la reserva con `barberId: "any"` considera todos los barberos activos, incluidos los de tests paralelos. Si cae en uno de ellos y la limpieza de ese test borra la cita antes de que la API la lea, la API responde 500 (`Failed to load appointment`).
-- **Evidencia:** `--repeat-each 15 --workers 4` de TC-014 + "cualquier barbero": 2 fallos con `Expected: 201 / Received: 500`, y en el log `Failed to load appointment: Cannot coerce the result to a single JSON object`.
-- **Riesgo:** fallos intermitentes en CI, que `retries: 2` ocultaría (RP-07). En producción no hay limpiezas concurrentes, así que el producto no se ve afectado.
-- **Recomendación:** aislar los barberos del test de "cualquier barbero", con una franja horaria exclusiva o un proyecto en serie. Opcionalmente, que `toResult` devuelva 409 o reintente si la cita desaparece.
-- **Prueba adicional:** `--repeat-each 30 --workers 4` sin fallos.
+- **Estado:** CORREGIDO, pendiente de commit. No afecta al producto: solo a la infraestructura de pruebas.
+
+**Causa.** Una reserva con `barberId: "any"` considera todos los barberos activos, incluidos los que crean tests paralelos (todos abren los domingos de 08:00 a 22:00 como mucho). Si la asignación caía en el barbero de otro test, había dos síntomas:
+- la limpieza de ese otro test borraba la cita antes de que la API la leyera, y la prueba recibía un 500 (`Failed to load appointment`);
+- o la cita llegaba entre el borrado de citas y el del barbero ajeno, y su limpieza fallaba con `appointments_barber_id_fkey`.
+
+**Corrección** (`tests/support/fixtures.ts`, decisión T-033):
+- **Franja reservada:** domingo 22:00–23:59 (`ANY_BARBER_WINDOW`), exclusiva para tests de "cualquier barbero". `createBarber` **lanza un error** si un barbero normal cierra después de las 22:00, así que la regla queda impuesta en código.
+- **Fixture `anyBarberWindow`:** toma un bloqueo advisory **de sesión** de PostgreSQL (`e2e:any-barber-window`) mientras dura el test, para que solo un test a la vez (en cualquier worker) use la franja. Crea sus barberos dentro de ella y los elimina **antes** de liberar el bloqueo. Si el worker muere, PostgreSQL libera el bloqueo al cerrarse la conexión.
+- El test de "cualquier barbero" usa la franja y su aserción es ahora **más estricta**: la cita debe caer en *su* barbero libre, no solo en "uno distinto del ocupado".
+- Test nuevo que comprueba la regla de la franja.
+
+**Evidencia** (proyecto `api`, `--repeat-each 30 --workers 4`, sin reintentos):
+
+| Ejecución | Resultado | Log del servidor |
+|---|---|---|
+| Antes | 1.168 ✅ / **3 ❌** (2 × 500 en "cualquier barbero"; 1 × clave foránea en la limpieza de "rechaza un servicio inactivo") | 2 × `Failed to load appointment` |
+| Después, tanda 1 | **1.201/1.201** ✅ (incluye 30 del test de la franja) | 0 líneas |
+| Después, tanda 2 | **1.201/1.201** ✅ | 0 líneas |
+| "Cualquier barbero" + regla × 30, 4 workers | 61/61 ✅ (serializados por el bloqueo, 18 s) | 0 líneas |
+

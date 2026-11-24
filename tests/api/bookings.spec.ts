@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { zonedToInstant } from "@/features/availability/local-time";
-import { bookingPayload, customer, randomSundayStart } from "../support/builders";
+import { bookingPayload, customer, randomSundayStart, upcomingSundays } from "../support/builders";
 import { query } from "../support/db";
-import { expect, test } from "../support/fixtures";
+import { ANY_BARBER_WINDOW, expect, test } from "../support/fixtures";
 import { getSeedService } from "../support/seed";
 
 async function activeAppointments(barberId: string, startsAt: Date) {
@@ -106,18 +106,27 @@ test.describe("POST /api/bookings @booking", () => {
     expect(await activeAppointments(barber.id, startsAt)).toHaveLength(1);
   });
 
-  test("con 'cualquier barbero' asigna a uno libre cuando el primero está ocupado", async ({ request, createBarber, settings }) => {
-    const busy = await createBarber();
-    await createBarber(); // a second barber with the same Sunday hours
+  test("con 'cualquier barbero' asigna a uno libre cuando el primero está ocupado", async ({ request, anyBarberWindow, settings }) => {
+    // DC-14: inside the reserved window the only candidates are this test's two barbers.
+    const busy = await anyBarberWindow.createBarber();
+    const free = await anyBarberWindow.createBarber();
     const service = await getSeedService("corte-clasico");
-    const { startsAt } = randomSundayStart(settings.time_zone, settings.max_advance_days);
+    const [sunday] = upcomingSundays(settings.time_zone, settings.max_advance_days);
+    const startsAt = zonedToInstant(sunday, ANY_BARBER_WINDOW.bookAt, settings.time_zone);
 
     const taken = await request.post("/api/bookings", { data: bookingPayload({ serviceId: service.id, barberId: busy.id, startsAt }) });
     expect(taken.status()).toBe(201);
 
     const anyBarber = await request.post("/api/bookings", { data: bookingPayload({ serviceId: service.id, barberId: "any", startsAt }) });
     expect(anyBarber.status()).toBe(201);
-    expect((await anyBarber.json()).appointment.barber.id).not.toBe(busy.id);
+    // Deterministic now: the one free candidate, not merely "someone other than busy".
+    expect((await anyBarber.json()).appointment.barber.id).toBe(free.id);
+  });
+
+  test("DC-14 los barberos normales de prueba no pueden ocupar la franja reservada a 'cualquier barbero'", async ({ createBarber }) => {
+    await expect(createBarber({ opens: "21:00", closes: "23:00" })).rejects.toThrow(/reserved for "any barber"/);
+    await expect(createBarber({ opens: "22:00", closes: "22:30" })).rejects.toThrow(/reserved for "any barber"/);
+    await expect(createBarber({ opens: "08:00", closes: "22:00" })).resolves.toMatchObject({ id: expect.any(String) });
   });
 
   test("TC-008 rechaza un horario en el pasado", async ({ request, createBarber }) => {
