@@ -47,3 +47,28 @@ No codificar precios, duraciones ni horarios ficticios como si fueran datos real
 - Tipo (unit/API/E2E/manual):
 - Automatizable: sí/no/parcial
 - Observaciones:
+
+## Trazabilidad (actualizada en el Sprint 2)
+
+| ID | Estado | Dónde se cubre |
+|---|---|---|
+| TC-001 | ✅ Automatizado | `tests/e2e/smoke.spec.ts` |
+| TC-002 | ✅ Automatizado | `tests/e2e/smoke.spec.ts` |
+| TC-003 | ✅ Automatizado | `smoke.spec.ts`, `catalog.spec.ts`, `booking.spec.ts` (todos los pasos), 4 viewports |
+| TC-004 | ✅ Automatizado | `tests/e2e/catalog.spec.ts` |
+| TC-005 | ✅ Automatizado | `tests/e2e/catalog.spec.ts` (valores leídos de la BD) |
+| TC-006 | ✅ Automatizado | `catalog.spec.ts` + RLS en `tests/api/security.spec.ts` |
+| TC-007 | ✅ Automatizado | UI: `booking.spec.ts` · API: `tests/api/bookings.spec.ts` |
+| TC-008 | ✅ Automatizado | Unit: `slots.test.ts` · API: `bookings.spec.ts`, `availability.spec.ts` |
+| TC-009 | ✅ Automatizado | API: `bookings.spec.ts` · UI (carrera mientras el cliente escribe): `booking.spec.ts` |
+| TC-010 | ✅ Automatizado | `tests/api/availability.spec.ts` |
+| TC-011 | ✅ Automatizado | Unit: `src/features/availability/slots.test.ts` · API: `availability.spec.ts` |
+| TC-012 | ✅ Automatizado | UI: `booking.spec.ts` · API: `bookings.spec.ts` |
+| TC-013 | ✅ Automatizado | API: reintento secuencial y 5 envíos simultáneos idénticos |
+| TC-014 | ✅ Automatizado | API: 10 solicitudes concurrentes · BD: inserción directa rechazada (`security.spec.ts`) |
+| TC-015–TC-017 | ⏳ Sprint 3 | Panel de administración |
+| TC-018 | 🟡 Parcial | Nivel BD: una cita cancelada libera el horario (`security.spec.ts`). Falta la UI del admin (Sprint 3). |
+| TC-019 | 🟡 Parcial | Manifest e iconos (`pwa.spec.ts`). Service worker en el Sprint 4. |
+| TC-020 | 🟡 Parcial | Confirmación bloqueada sin conexión (`booking.spec.ts`, PWA-006). Fallback offline en el Sprint 4. |
+
+Comprobaciones adicionales: accesibilidad WCAG 2.1 AA con axe (`a11y.spec.ts` y pasos de reserva), RLS y permisos con la clave pública (`security.spec.ts`), y resaltado visual de la selección.

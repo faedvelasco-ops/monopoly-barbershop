@@ -60,6 +60,12 @@
     border-radius: 4px;
   }
 
+  /* Fieldsets default to min-inline-size: min-content, so a horizontally
+     scrolling child (the date strip) would stretch the page instead of scrolling. */
+  fieldset {
+    min-inline-size: 0;
+  }
+
   ::selection {
     background-color: var(--color-accent);
     color: var(--color-on-accent);

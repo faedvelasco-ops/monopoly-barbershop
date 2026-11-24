@@ -26,6 +26,7 @@ Al confirmar o cambiar una decisión, actualizar también `REQUIREMENTS.md` u `O
 | D-010 | Dirección visual: fondo carbón (`ink`) con acento latón (`brass`). Tipografía Fraunces para títulos e Inter para texto. Tokens en `src/app/globals.css`. | ACEPTADA (provisional hasta tener la marca del cliente) | OQ #19 |
 | D-012 | Moneda MXN y formato `es-MX` como placeholders (`siteConfig.currency`). Servicios, precios, barberos y contacto de ejemplo viven en `src/features/catalog/placeholder-data.ts` y la UI los marca como "de ejemplo". | PROVISIONAL | OQ #3, #21 |
 | D-013 | Zona horaria y reglas de agenda en `public.booking_settings` (fuente única). Contacto en `siteConfig.contact`. Prefijo telefónico por defecto `+52`. | PROVISIONAL | OQ #12, #27 |
+| D-014 | En el paso de fecha se preselecciona el primer día con horario. Las horas se agrupan en mañana, tarde y noche. Los días sin horario aparecen deshabilitados, con "(cerrado)" en su nombre accesible. | PROVISIONAL | UX, a validar con el cliente |
 | D-011 | Nombre "Barbería Studio" y textos como placeholders, marcados con `PLACEHOLDER` en `src/config/site.ts`. | PROVISIONAL | OQ #18 |
 
 ## Técnicas
@@ -50,4 +51,8 @@ Al confirmar o cambiar una decisión, actualizar también `REQUIREMENTS.md` u `O
 | T-016 | Aislamiento de datos en tests: cada test de API crea sus propios barberos, que solo trabajan los domingos (día cerrado en el seed), y los borra al terminar. | ACEPTADA | Paralelismo sin colisiones ni dependencia del orden. |
 | T-017 | `opening_hours.barber_id` nulo = horario general. Si un barbero tiene filas propias, solo se usan esas. | ACEPTADA | Cubre OQ #5 sin otra tabla. |
 | T-018 | El margen entre citas se guarda por cita en `blocked_until`. La restricción de exclusión usa `[starts_at, blocked_until)`. | ACEPTADA | Una restricción de exclusión no puede leer la configuración. Así un cambio de margen no invalida citas existentes. |
+| T-020 | Las opciones del flujo de reserva son radios nativos. El input transparente cubre toda la tarjeta: el clic cae en el radio y se conserva el comportamiento nativo de teclado y lector de pantalla. | ACEPTADA | Accesibilidad sin ARIA a medida y locators `getByRole("radio")` estables. |
+| T-021 | `fieldset { min-inline-size: 0 }` global. | ACEPTADA | Por defecto el fieldset crecía al ancho de la tira de días (2256 px en un móvil de 390 px). Detectado por E2E. |
+| T-022 | `/reservar` carga datos frescos en cada petición (`connection()` dentro de `Suspense`). Las páginas de marketing usan `use cache`. | ACEPTADA | Un barbero o servicio desactivado no debe poder reservarse ni un minuto después. |
+| T-023 | La clave de idempotencia se genera al entrar en "Tus datos" y se reutiliza en los reintentos de ese envío. | ACEPTADA | Un doble clic o un reintento por red nunca duplica la cita. |
 | T-019 | Rate limiting de `POST /api/bookings` pendiente. Hoy solo hay honeypot. | PENDIENTE (Sprint 4) | Necesita un almacén compartido (p. ej. Upstash o Postgres). Hacerlo en memoria no funciona en serverless. |
