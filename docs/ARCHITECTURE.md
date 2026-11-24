@@ -50,6 +50,7 @@ Playwright se ejecuta contra un entorno de pruebas desplegado o local, no contra
 > - Nueva tabla `booking_settings` (fila única) con zona horaria y reglas de agenda.
 > - Sprint 3: `profiles` (rol `admin`), `is_admin()`, políticas RLS de solo lectura para admins y `admin_set_appointment_status()` como única vía de escritura, auditada en `appointment_events`.
 > - Corrección de auditoría (DC-01/DC-02): `appointments.customer_name` y `customer_email` (copia de los datos de cada reserva; `customers` ya no se sobrescribe), `completed` cuenta como horario ocupado y solo se puede completar una cita ya empezada. Ver T-030, T-031 y D-017.
+> - DC-13: `create_booking` serializa por barbero con `pg_advisory_xact_lock` antes de insertar, lo que elimina el interbloqueo `40P01` entre reservas simultáneas (T-032).
 
 ### `profiles`
 - `id` UUID, referencia al usuario de Auth.

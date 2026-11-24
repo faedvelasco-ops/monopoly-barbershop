@@ -64,8 +64,8 @@ No codificar precios, duraciones ni horarios ficticios como si fueran datos real
 | TC-010 | ✅ Automatizado | `tests/api/availability.spec.ts` |
 | TC-011 | ✅ Automatizado | Unit: `src/features/availability/slots.test.ts` · API: `availability.spec.ts` |
 | TC-012 | ✅ Automatizado | UI: `booking.spec.ts` · API: `bookings.spec.ts` |
-| TC-013 | ✅ Automatizado | API: reintento secuencial y 5 envíos simultáneos idénticos |
-| TC-014 | ✅ Automatizado | API: 10 solicitudes concurrentes · BD: inserción directa rechazada (`security.spec.ts`) |
+| TC-013 | ✅ Automatizado | API: reintento secuencial y 5 envíos simultáneos idénticos · BD (carrera real, rama `unique_violation`): T-03 en `tests/api/db-concurrency.spec.ts` |
+| TC-014 | ✅ Automatizado | API: 10 solicitudes concurrentes (1×201 + 9×409; puede resolverse en la comprobación previa de Node). BD con carrera real demostrada (`pg_stat_activity`): T-01 (8 sesiones, 50/50), T-02 (alternativa al siguiente candidato) y T-04 (sin serialización entre barberos) en `db-concurrency.spec.ts`. El `40P01` de DC-13 está corregido (T-032) |
 | TC-015 | ✅ Automatizado | `tests/e2e/admin.spec.ts` (incluye volver al destino pedido) |
 | TC-016 | ✅ Automatizado | `admin.spec.ts`: mismo mensaje para contraseña errónea y correo inexistente |
 | TC-017 | ✅ Automatizado | UI: `admin.spec.ts` (persistencia + historial, sobre una cita ya empezada) · BD: transiciones inválidas y auditoría en `tests/api/admin-security.spec.ts` |

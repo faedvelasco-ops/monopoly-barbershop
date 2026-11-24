@@ -13,6 +13,7 @@ Construir una web comercial premium, responsive e instalable como PWA para una b
 - `ROADMAP.md`: fases de trabajo y criterios de salida.
 - `OPEN_QUESTIONS.md`: decisiones y datos pendientes del cliente.
 - `DECISIONS.md`: registro de decisiones provisionales y aceptadas.
+- `HALLAZGOS.md`: registro de defectos y riesgos (auditorías y pruebas) con evidencia y estado.
 
 ## Estado
 Estos documentos son una **base inicial de trabajo**, no sustituyen la validación de requisitos con el cliente. Todo lo marcado como `PENDIENTE` debe confirmarse antes de implementarse como regla definitiva.
