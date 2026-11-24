@@ -68,9 +68,11 @@ No codificar precios, duraciones ni horarios ficticios como si fueran datos real
 | TC-014 | ✅ Automatizado | API: 10 solicitudes concurrentes · BD: inserción directa rechazada (`security.spec.ts`) |
 | TC-015 | ✅ Automatizado | `tests/e2e/admin.spec.ts` (incluye volver al destino pedido) |
 | TC-016 | ✅ Automatizado | `admin.spec.ts`: mismo mensaje para contraseña errónea y correo inexistente |
-| TC-017 | ✅ Automatizado | UI: `admin.spec.ts` (persistencia + historial) · BD: transiciones inválidas y auditoría en `tests/api/admin-security.spec.ts` |
+| TC-017 | ✅ Automatizado | UI: `admin.spec.ts` (persistencia + historial, sobre una cita ya empezada) · BD: transiciones inválidas y auditoría en `tests/api/admin-security.spec.ts` |
 | TC-018 | ✅ Automatizado | UI con doble confirmación + el horario vuelve a ofrecerse (`admin.spec.ts`) · BD (`security.spec.ts`) |
 | TC-019 | 🟡 Parcial | Manifest e iconos (`pwa.spec.ts`). Service worker en el Sprint 4. |
 | TC-020 | 🟡 Parcial | Confirmación bloqueada sin conexión (`booking.spec.ts`, PWA-006). Fallback offline en el Sprint 4. |
+
+Regresiones de la auditoría: DC-01/E1 (`tests/api/integrity.spec.ts` y `admin.spec.ts`: misma persona por teléfono no altera al cliente ni a su historial), DC-02/E2 (`integrity.spec.ts`: completar una cita futura se rechaza y una cita completada sigue ocupando su horario; `admin.spec.ts`: la UI no ofrece completar una cita futura; `status.test.ts`: regla en TS).
 
 Comprobaciones adicionales: autorización del panel sin pasar por la UI (usuario sin rol, anónimo, registro público bloqueado, rol retirado en caliente, redirección abierta, cierre de sesión solo en un dispositivo); accesibilidad WCAG 2.1 AA con axe (`a11y.spec.ts` y pasos de reserva), RLS y permisos con la clave pública (`security.spec.ts`), y resaltado visual de la selección.

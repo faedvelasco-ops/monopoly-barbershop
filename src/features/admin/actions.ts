@@ -61,6 +61,7 @@ export async function setAppointmentStatus(_prev: FormState, formData: FormData)
     });
     if (error) {
       if (error.message === "invalid_transition") return { error: "Esa cita ya cambió de estado. Recarga la página." };
+      if (error.message === "too_early") return { error: "Solo se puede completar una cita que ya empezó." };
       if (error.message === "not_found") return { error: "La cita no existe." };
       if (error.code === "42501") return { error: "No tienes permiso para hacer esto." };
       throw new Error(error.message);

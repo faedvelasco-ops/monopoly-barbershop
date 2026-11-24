@@ -21,6 +21,16 @@ export const NEXT_STATUSES: Record<AppointmentStatus, AppointmentStatus[]> = {
   cancelled: [],
 };
 
+/**
+ * Transitions available right now, including the time rule of
+ * admin_set_appointment_status: an appointment can only be completed once it
+ * has started (DC-02). Evaluate on the server, where `now` is the request time.
+ */
+export function allowedNextStatuses(status: AppointmentStatus, startsAt: string | Date, now: Date): AppointmentStatus[] {
+  const started = now.getTime() >= new Date(startsAt).getTime();
+  return NEXT_STATUSES[status].filter((next) => next !== "completed" || started);
+}
+
 export const ACTION_LABEL: Partial<Record<AppointmentStatus, string>> = {
   confirmed: "Confirmar",
   completed: "Marcar completada",

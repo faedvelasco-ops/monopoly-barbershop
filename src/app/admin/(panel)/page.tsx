@@ -8,7 +8,7 @@ import { AccessDenied } from "@/features/admin/components/access-denied";
 import { StatusActions } from "@/features/admin/components/status-actions";
 import { StatusBadge } from "@/features/admin/components/status-badge";
 import { getAgenda, getBarberOptions, getTimeZone } from "@/features/admin/queries";
-import { countLabel } from "@/features/admin/status";
+import { allowedNextStatuses, countLabel } from "@/features/admin/status";
 import { addDays, localDateOf, parseLocalDate } from "@/features/availability/local-time";
 import { formatLongDate, formatTime } from "@/features/booking/format";
 import { formatPrice } from "@/features/catalog/format";
@@ -42,7 +42,8 @@ async function Agenda({ searchParams }: Pick<PageProps<"/admin">, "searchParams"
 
   const params = await searchParams;
   const timeZone = await getTimeZone(db);
-  const today = localDateOf(new Date(), timeZone);
+  const now = new Date();
+  const today = localDateOf(now, timeZone);
   const date = validDate(params.fecha) ?? today;
   const barberOptions = await getBarberOptions(db);
   const barberId = typeof params.barbero === "string" && barberOptions.some((b) => b.id === params.barbero) ? params.barbero : undefined;
@@ -154,7 +155,10 @@ async function Agenda({ searchParams }: Pick<PageProps<"/admin">, "searchParams"
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                    <StatusActions appointmentId={item.id} status={item.status} context={`${time} ${item.customer.name}`} compact />
+                    <StatusActions
+                      appointmentId={item.id}
+                      allowed={allowedNextStatuses(item.status, item.startsAt, now)}
+                      context={`${time} ${item.customer.name}`} compact />
                     <Link
                       href={`/admin/citas/${item.id}`}
                       className="min-h-10 rounded-full px-3 py-2 text-sm text-accent underline-offset-4 hover:underline"

@@ -1,7 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { zonedToInstant } from "@/features/availability/local-time";
+import { localDateOf, zonedToInstant } from "@/features/availability/local-time";
+import { formatTime } from "@/features/booking/format";
+import { moveToStartedNow } from "../support/appointments";
 import { bookingPayload, customer, upcomingSundays } from "../support/builders";
 import { query } from "../support/db";
 import { expect, test, type TestFixtures } from "../support/fixtures";
@@ -150,10 +152,12 @@ test.describe("Agenda @admin", () => {
     await expect(page.getByRole("list", { name: "Citas del día" }).getByRole("article")).toHaveCount(2);
   });
 
-  test("TC-017 completar una cita persiste y queda en el historial", async ({ page, request, createBarber, settings }) => {
+  test("TC-017 completar una cita ya empezada persiste y queda en el historial", async ({ page, request, createBarber, settings }) => {
     const day = await seedDay({ request, createBarber, settings });
-    const context = `10:00 ${day.people[0].name}`;
-    await page.goto(day.url);
+    // Only an appointment that has started can be completed (DC-02): move the first one to "now".
+    const startedAt = await moveToStartedNow(day.ids[0]);
+    const context = `${formatTime(startedAt, settings.time_zone)} ${day.people[0].name}`;
+    await page.goto(`/admin?fecha=${localDateOf(startedAt, settings.time_zone)}&barbero=${day.barber.id}`);
 
     const card = page.getByRole("article", { name: new RegExp(day.people[0].name) });
     await expect(card.getByText("Confirmada", { exact: true })).toBeVisible();
@@ -169,6 +173,51 @@ test.describe("Agenda @admin", () => {
     await expect(page.getByRole("region", { name: "Historial" })).toContainText("Reservada en línea");
     await expect(page.getByRole("region", { name: "Historial" })).toContainText("Confirmada → Completada");
     await expect(page.getByText("no admite más cambios")).toBeVisible();
+  });
+
+  test("DC-02 una cita futura no ofrece 'Marcar completada', pero sí cancelar", async ({ page, request, createBarber, settings }) => {
+    const day = await seedDay({ request, createBarber, settings });
+    const context = `10:00 ${day.people[0].name}`;
+
+    await page.goto(day.url);
+    const card = page.getByRole("article", { name: new RegExp(day.people[0].name) });
+    await expect(card.getByText("Confirmada", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: `Cancelar cita · ${context}` })).toBeVisible();
+    await expect(page.getByRole("button", { name: `Marcar completada · ${context}` })).toHaveCount(0);
+
+    await page.goto(`/admin/citas/${day.ids[0]}`);
+    await expect(page.getByRole("button", { name: /Cancelar cita/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Marcar completada/ })).toHaveCount(0);
+  });
+
+  test("DC-01 el panel muestra en cada cita el nombre y correo con que se reservó", async ({ page, request, createBarber, settings }) => {
+    const barber = await createBarber({ opens: "09:00", closes: "18:00" });
+    const service = await getSeedService("corte-clasico");
+    const [sunday] = upcomingSundays(settings.time_zone, settings.max_advance_days);
+    const phone = customer().phone;
+    const book = async (time: string, person: ReturnType<typeof customer>) => {
+      const response = await request.post("/api/bookings", {
+        data: bookingPayload({ serviceId: service.id, barberId: barber.id, startsAt: zonedToInstant(sunday, time, settings.time_zone), customer: person }),
+      });
+      expect(response.status()).toBe(201);
+      return (await response.json()).appointment.id as string;
+    };
+
+    const mariaId = await book("10:00", customer({ name: "María Original", phone, email: "maria@ejemplo.test" }));
+    const otherId = await book("13:00", customer({ name: "Atacante Anónimo", phone, email: "atacante@ejemplo.test" }));
+
+    await page.goto(`/admin/citas/${mariaId}`);
+    await expect(page.getByRole("heading", { level: 1, name: "María Original" })).toBeVisible();
+    await expect(page.getByRole("main")).toContainText("maria@ejemplo.test");
+    await expect(page.getByRole("main")).not.toContainText("atacante@ejemplo.test");
+
+    await page.goto(`/admin/citas/${otherId}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Atacante Anónimo" })).toBeVisible();
+
+    await page.goto(`/admin?fecha=${sunday}&barbero=${barber.id}`);
+    const list = page.getByRole("list", { name: "Citas del día" });
+    await expect(list.getByRole("article").nth(0)).toContainText("María Original");
+    await expect(list.getByRole("article").nth(1)).toContainText("Atacante Anónimo");
   });
 
   test("TC-018 cancelar pide confirmación, persiste y libera el horario", async ({ page, request, createBarber, settings }) => {

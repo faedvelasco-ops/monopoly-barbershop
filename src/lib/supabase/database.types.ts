@@ -74,7 +74,9 @@ export type Database = {
           barber_id: string
           blocked_until: string
           created_at: string
+          customer_email: string | null
           customer_id: string
+          customer_name: string
           ends_at: string
           id: string
           idempotency_key: string
@@ -89,7 +91,9 @@ export type Database = {
           barber_id: string
           blocked_until: string
           created_at?: string
+          customer_email?: string | null
           customer_id: string
+          customer_name: string
           ends_at: string
           id?: string
           idempotency_key: string
@@ -104,7 +108,9 @@ export type Database = {
           barber_id?: string
           blocked_until?: string
           created_at?: string
+          customer_email?: string | null
           customer_id?: string
+          customer_name?: string
           ends_at?: string
           id?: string
           idempotency_key?: string

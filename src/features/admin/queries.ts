@@ -27,7 +27,8 @@ export async function getTimeZone(db: Db): Promise<string> {
 export async function getAgenda(db: Db, { date, barberId, timeZone }: { date: LocalDate; barberId?: string; timeZone: string }) {
   let query = db
     .from("appointments")
-    .select("id, starts_at, ends_at, status, service_name, price_cents, barber:barbers(id, display_name), customer:customers(full_name, phone)")
+    // Name comes from the appointment snapshot (DC-01); the phone is the customer identity.
+    .select("id, starts_at, ends_at, status, service_name, price_cents, customer_name, barber:barbers(id, display_name), customer:customers(phone)")
     .gte("starts_at", zonedToInstant(date, "00:00", timeZone).toISOString())
     .lt("starts_at", zonedToInstant(addDays(date, 1), "00:00", timeZone).toISOString())
     .order("starts_at");
@@ -45,7 +46,7 @@ export async function getAgenda(db: Db, { date, barberId, timeZone }: { date: Lo
       serviceName: row.service_name,
       priceCents: row.price_cents,
       barber: { id: row.barber.id, name: row.barber.display_name },
-      customer: { name: row.customer.full_name, phone: row.customer.phone },
+      customer: { name: row.customer_name, phone: row.customer.phone },
     }),
   );
 }
@@ -60,7 +61,7 @@ export async function getAppointmentDetail(db: Db, id: string) {
   const { data, error } = await db
     .from("appointments")
     .select(
-      "id, starts_at, ends_at, status, service_name, price_cents, created_at, barber:barbers(id, display_name), customer:customers(full_name, phone, email), events:appointment_events(id, event_type, new_values, created_at)",
+      "id, starts_at, ends_at, status, service_name, price_cents, customer_name, customer_email, created_at, barber:barbers(id, display_name), customer:customers(phone), events:appointment_events(id, event_type, new_values, created_at)",
     )
     .eq("id", id)
     .order("created_at", { referencedTable: "appointment_events", ascending: true })

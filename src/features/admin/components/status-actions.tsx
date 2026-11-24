@@ -3,11 +3,15 @@
 import { useActionState, useState } from "react";
 import { cn } from "@/lib/cn";
 import { setAppointmentStatus, type FormState } from "../actions";
-import { ACTION_LABEL, NEXT_STATUSES, type AppointmentStatus } from "../status";
+import { ACTION_LABEL, type AppointmentStatus } from "../status";
 
 type Props = {
   appointmentId: string;
-  status: AppointmentStatus;
+  /**
+   * Transitions allowed right now, computed on the server with
+   * allowedNextStatuses() (time-dependent, so not evaluated in the browser).
+   */
+  allowed: AppointmentStatus[];
   /** Accessible context, e.g. "10:30 Ana López", so repeated buttons are distinguishable. */
   context: string;
   compact?: boolean;
@@ -18,10 +22,10 @@ type Props = {
  * The server action (and the DB function behind it) re-checks permission and
  * the transition; these buttons only reflect what is currently allowed.
  */
-export function StatusActions({ appointmentId, status, context, compact }: Props) {
+export function StatusActions({ appointmentId, allowed, context, compact }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(setAppointmentStatus, undefined);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
-  const next = NEXT_STATUSES[status];
+  const next = allowed;
   if (next.length === 0) return null;
 
   const button = (target: AppointmentStatus, label: string, tone: "primary" | "danger" | "neutral") => (

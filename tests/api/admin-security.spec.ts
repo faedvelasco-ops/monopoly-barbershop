@@ -1,4 +1,5 @@
 import { zonedToInstant } from "@/features/availability/local-time";
+import { moveToStartedNow } from "../support/appointments";
 import { bookingPayload, upcomingSundays } from "../support/builders";
 import { query } from "../support/db";
 import { expect, test } from "../support/fixtures";
@@ -71,6 +72,8 @@ test.describe("Autorización del panel @security @admin", () => {
   });
 
   test("un admin ve la cita y el cambio queda auditado con su id", async ({ request }) => {
+    // Only an appointment that has already started may be completed (DC-02).
+    await moveToStartedNow(appointmentId);
     const token = await signInForToken(ADMIN_USER);
     const read = await request.get(rest(`appointments?id=eq.${appointmentId}&select=id,status`), { headers: headersFor(token) });
     expect(await read.json()).toEqual([{ id: appointmentId, status: "confirmed" }]);

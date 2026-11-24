@@ -81,8 +81,8 @@ test.describe("Integridad en base de datos @security", () => {
     );
     const insert = (start: Date, minutes: number) =>
       query(
-        `insert into appointments (barber_id, service_id, customer_id, starts_at, ends_at, blocked_until, status, service_name, price_cents, idempotency_key)
-         values ($1, $2, $3, $4, $5, $5, 'confirmed', 'x', 0, gen_random_uuid())`,
+        `insert into appointments (barber_id, service_id, customer_id, customer_name, starts_at, ends_at, blocked_until, status, service_name, price_cents, idempotency_key)
+         values ($1, $2, $3, 'Prueba DB', $4, $5, $5, 'confirmed', 'x', 0, gen_random_uuid())`,
         [barber.id, service.id, customer.id, start.toISOString(), new Date(start.getTime() + minutes * 60_000).toISOString()],
       );
 

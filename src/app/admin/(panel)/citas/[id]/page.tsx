@@ -9,7 +9,7 @@ import { AccessDenied } from "@/features/admin/components/access-denied";
 import { StatusActions } from "@/features/admin/components/status-actions";
 import { StatusBadge } from "@/features/admin/components/status-badge";
 import { getAppointmentDetail, getTimeZone } from "@/features/admin/queries";
-import { STATUS_LABEL, type AppointmentStatus } from "@/features/admin/status";
+import { STATUS_LABEL, allowedNextStatuses, type AppointmentStatus } from "@/features/admin/status";
 import { localDateOf } from "@/features/availability/local-time";
 import { formatAppointmentDateTime, formatTime } from "@/features/booking/format";
 import { formatDuration, formatPrice } from "@/features/catalog/format";
@@ -56,7 +56,7 @@ async function AppointmentDetail({ params }: Pick<PageProps<"/admin/citas/[id]">
       </Link>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 id="detalle-titulo" className="font-display text-3xl tracking-tight sm:text-4xl">
-          {appointment.customer.full_name}
+          {appointment.customer_name}
         </h1>
         <StatusBadge status={status} />
       </div>
@@ -75,7 +75,7 @@ async function AppointmentDetail({ params }: Pick<PageProps<"/admin/citas/[id]">
             </a>
           </dd>
         </div>
-        <Row label="Correo" value={appointment.customer.email ?? "—"} />
+        <Row label="Correo" value={appointment.customer_email ?? "—"} />
       </dl>
 
       <section aria-labelledby="acciones" className="mt-8">
@@ -85,7 +85,11 @@ async function AppointmentDetail({ params }: Pick<PageProps<"/admin/citas/[id]">
         {status === "completed" || status === "cancelled" ? (
           <p className="text-sm text-muted">Esta cita está {STATUS_LABEL[status].toLowerCase()}; no admite más cambios.</p>
         ) : (
-          <StatusActions appointmentId={appointment.id} status={status} context={appointment.customer.full_name} />
+          <StatusActions
+            appointmentId={appointment.id}
+            allowed={allowedNextStatuses(status, appointment.starts_at, new Date())}
+            context={appointment.customer_name}
+          />
         )}
       </section>
 
