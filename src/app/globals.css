@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Provisional palette (carbon + brass) until the client
+ * supplies brand guidelines — see docs/DECISIONS.md (D-010).
+ * Components consume semantic tokens only (bg-surface, text-muted, …),
+ * never raw hex values, so a rebrand only touches this file.
+ */
+@theme {
+  --color-ink-950: #0b0b0c;
+  --color-ink-900: #121214;
+  --color-ink-800: #1b1b1e;
+  --color-ink-700: #2a2a2e;
+  --color-ink-500: #6b6b72;
+  --color-ink-300: #b4b4ba;
+  --color-ink-100: #ececee;
+  --color-ink-50: #f7f6f3;
+
+  --color-brass-300: #e2c89a;
+  --color-brass-400: #d4b07a;
+  --color-brass-500: #c29a5b;
+  --color-brass-600: #a37e43;
+
+  /* Semantic tokens */
+  --color-canvas: var(--color-ink-950);
+  --color-surface: var(--color-ink-900);
+  --color-surface-raised: var(--color-ink-800);
+  --color-line: var(--color-ink-700);
+  --color-fg: var(--color-ink-50);
+  --color-muted: var(--color-ink-300);
+  --color-subtle: var(--color-ink-500);
+  --color-accent: var(--color-brass-400);
+  --color-accent-strong: var(--color-brass-300);
+  --color-on-accent: var(--color-ink-950);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --radius-card: 1.25rem;
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

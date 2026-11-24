@@ -1,0 +1,41 @@
+# Registro de decisiones
+
+Cada decisión indica su estado:
+- `PROVISIONAL`: suposición reversible, pendiente de confirmar con el cliente.
+- `ACEPTADA`: confirmada por el equipo o el cliente.
+
+Al confirmar o cambiar una decisión, actualizar también `REQUIREMENTS.md` u `OPEN_QUESTIONS.md`.
+
+## Producto y agenda
+
+| ID | Decisión | Estado | Ref. |
+|---|---|---|---|
+| D-001 | Las citas se confirman automáticamente (`confirmed`). Será configurable en `booking_settings`. | PROVISIONAL | BOOK-012, OQ #1 |
+| D-002 | El cliente puede elegir un barbero concreto o "cualquier barbero". La asignación ocurre en la base de datos. | PROVISIONAL | BOOK-002, OQ #2 |
+| D-003 | Datos obligatorios del cliente: nombre y teléfono. El correo es opcional. | PROVISIONAL | BOOK-005, OQ #12 |
+| D-004 | Los horarios se ofrecen cada 15 minutos. No hay margen entre citas. | PROVISIONAL | BOOK-014, OQ #8 |
+| D-005 | Anticipación mínima de 2 h y máxima de 30 días. Se permite reservar el mismo día. | PROVISIONAL | BOOK-013, OQ #6–7 |
+| D-006 | Un solo rol (`admin`). Los barberos no tienen cuenta en el MVP. | PROVISIONAL | OQ #15 |
+| D-007 | El cliente no cancela ni reprograma por su cuenta en el MVP. Solo lo hace el admin. | PROVISIONAL | BOOK-011, OQ #10 |
+| D-008 | Zona horaria `America/Mexico_City` como valor de ejemplo, centralizado en `src/config/site.ts`. | PROVISIONAL | OQ #27 |
+
+## Marca y contenido
+
+| ID | Decisión | Estado | Ref. |
+|---|---|---|---|
+| D-010 | Dirección visual: fondo carbón (`ink`) con acento latón (`brass`). Tipografía Fraunces para títulos e Inter para texto. Tokens en `src/app/globals.css`. | ACEPTADA (provisional hasta tener la marca del cliente) | OQ #19 |
+| D-011 | Nombre "Barbería Studio" y textos como placeholders, marcados con `PLACEHOLDER` en `src/config/site.ts`. | PROVISIONAL | OQ #18 |
+
+## Técnicas
+
+| ID | Decisión | Estado | Motivo |
+|---|---|---|---|
+| T-001 | Next.js 16.4 (App Router) con `cacheComponents` y `partialPrefetching` activados, como trae el scaffold. | ACEPTADA | Shell estático rápido y base para la navegación offline. |
+| T-002 | pnpm como gestor de paquetes. | ACEPTADA | Elegido por el equipo. |
+| T-003 | Unit tests con Vitest (`src/**/*.test.ts`). E2E y API con Playwright (`tests/`). | ACEPTADA | Las reglas de disponibilidad se prueban en milisegundos y sin navegador. |
+| T-004 | Proyectos de Playwright por viewport (360, 390, 768, 1440), todos en Chromium hasta el Sprint 4. | ACEPTADA | QA_STRATEGY §8. |
+| T-005 | La doble reserva se evita con una restricción de exclusión en PostgreSQL (`btree_gist` sobre `tstzrange` por barbero). | ACEPTADA (se implementa en el Sprint 2) | ARCHITECTURE §5. |
+| T-006 | Las reservas pasan por `POST /api/bookings`, que llama a la función `create_booking()`, y llevan una `idempotency_key` única. | ACEPTADA (Sprint 2) | Permite pruebas de API y evita duplicados (TC-013). |
+| T-007 | Service worker escrito a mano (`public/sw.js`) y manifest con `app/manifest.ts`. Sin `next-pwa`. | ACEPTADA (Sprint 1/4) | `next-pwa` no se mantiene. Así controlamos qué se guarda en caché. |
+| T-008 | Las clases de Tailwind se combinan siempre con `cn()` (`tailwind-merge`). | ACEPTADA | Concatenar clases sin más provocó conflictos (`text-sm` contra `text-3xl`). |
+| T-009 | Hosting: Vercel + Supabase Cloud. | PROVISIONAL | OQ #24–26 |
