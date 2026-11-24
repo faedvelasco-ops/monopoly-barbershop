@@ -8,7 +8,8 @@ test.describe("Shell del sitio @smoke", () => {
     expect(response?.ok()).toBe(true);
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("main").getByRole("link", { name: "Reservar cita" })).toBeVisible();
+    // First CTA in reading order is the hero one; the closing banner repeats it.
+    await expect(page.getByRole("main").getByRole("link", { name: "Reservar cita" }).first()).toBeVisible();
   });
 
   test("TC-003 no hay scroll horizontal", async ({ page }) => {

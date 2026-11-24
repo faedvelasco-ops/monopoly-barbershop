@@ -19,6 +19,7 @@ pnpm check          # lint + typecheck + unit tests
 pnpm test:smoke     # E2E @smoke (levanta pnpm dev si no hay un servidor activo)
 pnpm test:e2e       # suite E2E completa
 pnpm test:e2e:ui    # modo interactivo de Playwright
+pnpm icons          # regenera los iconos PWA (tras cambiar el logo)
 ```
 
 Variables útiles para Playwright:
@@ -32,7 +33,9 @@ Variables útiles para Playwright:
 src/app/          rutas (App Router)
 src/components/   ui/ (design system) · layout/
 src/config/       datos del negocio (placeholders marcados)
+src/features/     availability (motor de horarios) · catalog (datos y formato) · marketing (UI pública)
 src/lib/          utilidades compartidas
+scripts/          utilidades de desarrollo (iconos)
 tests/e2e/        specs E2E por funcionalidad (tags @smoke, @booking…)
 tests/pages/      page objects (solo donde aportan claridad)
 tests/support/    helpers de aserción

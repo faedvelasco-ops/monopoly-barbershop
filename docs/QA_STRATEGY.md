@@ -41,7 +41,8 @@ Complementar con pruebas API y unitarias para reglas de disponibilidad y concurr
 - Page Object Model solo donde aporte claridad.
 - Fixtures para contexto, autenticación y datos.
 - Test data builders para clientes/citas únicos.
-- Tags: `@smoke`, `@booking`, `@admin`, `@pwa`, `@regression`.
+- Tags: `@smoke`, `@catalog`, `@booking`, `@admin`, `@pwa`, `@a11y`, `@regression`.
+- Accesibilidad automática con `@axe-core/playwright` (WCAG 2.1 A/AA) en 360 px y 1440 px.
 - Proyectos de navegador: Chromium inicialmente; Firefox/WebKit para smoke y flujos críticos después.
 - Reportes HTML, screenshots y traces al fallar.
 

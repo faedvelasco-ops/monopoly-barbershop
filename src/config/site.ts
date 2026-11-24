@@ -14,6 +14,9 @@ export const siteConfig = {
   /** PLACEHOLDER — IANA time zone pending (OPEN_QUESTIONS #27). */
   timeZone: "America/Mexico_City",
   locale: "es",
+  /** PLACEHOLDER — currency and number format follow the business country. */
+  currency: "MXN",
+  numberLocale: "es-MX",
 } as const;
 
 export type NavItem = { label: string; href: string };

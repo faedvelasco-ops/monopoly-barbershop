@@ -11,7 +11,8 @@
   --color-ink-900: #121214;
   --color-ink-800: #1b1b1e;
   --color-ink-700: #2a2a2e;
-  --color-ink-500: #6b6b72;
+  /* Lightest grey that still passes WCAG AA (≥ 4.5:1) on canvas, surface and surface-raised. */
+  --color-ink-500: #86868e;
   --color-ink-300: #b4b4ba;
   --color-ink-100: #ececee;
   --color-ink-50: #f7f6f3;

@@ -24,6 +24,7 @@ Al confirmar o cambiar una decisión, actualizar también `REQUIREMENTS.md` u `O
 | ID | Decisión | Estado | Ref. |
 |---|---|---|---|
 | D-010 | Dirección visual: fondo carbón (`ink`) con acento latón (`brass`). Tipografía Fraunces para títulos e Inter para texto. Tokens en `src/app/globals.css`. | ACEPTADA (provisional hasta tener la marca del cliente) | OQ #19 |
+| D-012 | Moneda MXN y formato `es-MX` como placeholders (`siteConfig.currency`). Servicios, precios, barberos y contacto de ejemplo viven en `src/features/catalog/placeholder-data.ts` y la UI los marca como "de ejemplo". | PROVISIONAL | OQ #3, #21 |
 | D-011 | Nombre "Barbería Studio" y textos como placeholders, marcados con `PLACEHOLDER` en `src/config/site.ts`. | PROVISIONAL | OQ #18 |
 
 ## Técnicas
@@ -39,3 +40,7 @@ Al confirmar o cambiar una decisión, actualizar también `REQUIREMENTS.md` u `O
 | T-007 | Service worker escrito a mano (`public/sw.js`) y manifest con `app/manifest.ts`. Sin `next-pwa`. | ACEPTADA (Sprint 1/4) | `next-pwa` no se mantiene. Así controlamos qué se guarda en caché. |
 | T-008 | Las clases de Tailwind se combinan siempre con `cn()` (`tailwind-merge`). | ACEPTADA | Concatenar clases sin más provocó conflictos (`text-sm` contra `text-3xl`). |
 | T-009 | Hosting: Vercel + Supabase Cloud. | PROVISIONAL | OQ #24–26 |
+| T-010 | El motor de disponibilidad son funciones puras (`src/features/availability`) que reciben `now`, la zona horaria y los intervalos ocupados. El margen entre citas se aplica a ambos lados. Si una hora de apertura es ambigua al atrasar el reloj, se toma la segunda ocurrencia. | ACEPTADA | Testeable sin base de datos. ARCHITECTURE §5. |
+| T-011 | Accesibilidad automática con axe (WCAG 2.1 A/AA) en E2E. El token `--color-subtle` se subió a `#86868e` para cumplir 4.5:1 en todas las superficies. | ACEPTADA | UX-004. axe detectó contraste insuficiente (3.5:1). |
+| T-012 | Las páginas leen el catálogo mediante consultas asíncronas (`src/features/catalog/queries.ts`). En el Sprint 2 se cambia la fuente a Supabase sin tocar la UI. | ACEPTADA | Cambio de fuente de datos con impacto mínimo. |
+| T-013 | Iconos PWA generados con `pnpm icons` a partir del monograma provisional. | ACEPTADA | Reproducible cuando llegue el logo. |
