@@ -19,7 +19,7 @@ export default async function ContactPage() {
   return (
     <PageShell wide>
       <PageHeader title="Contacto" subtitle="Estamos para atenderte.">
-        <PlaceholderNotice className="mt-4">Horario y foto de la fachada de ejemplo, pendientes de actualizar</PlaceholderNotice>
+        <PlaceholderNotice className="mt-4">Foto de la fachada de ejemplo, pendiente de actualizar</PlaceholderNotice>
       </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">

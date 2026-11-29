@@ -52,3 +52,6 @@ next-env.d.ts
 
 # supabase local
 /supabase/.temp/
+
+# Material de entrega de la práctica (capturas, PDF): no forma parte del código
+/entrega/

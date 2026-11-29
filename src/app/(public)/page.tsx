@@ -113,7 +113,7 @@ export default async function HomePage() {
         <HoursList windows={hours} className="mt-3 text-sm" />
       </section>
 
-      <PlaceholderNotice className="justify-self-start">Servicios, equipo y horario de ejemplo</PlaceholderNotice>
+      <PlaceholderNotice className="justify-self-start">Servicios y equipo de ejemplo</PlaceholderNotice>
     </PageShell>
   );
 }
