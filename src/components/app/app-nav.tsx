@@ -6,6 +6,7 @@ import type { ComponentType, SVGProps } from "react";
 import { CalendarIcon, HomeIcon, PlusIcon, ScissorsIcon, UserIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { Brand } from "./brand";
+import { isActive } from "./nav-paths";
 
 type Item = { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; primary?: boolean };
 
@@ -18,9 +19,6 @@ export const APP_NAV: readonly Item[] = [
   { href: "/perfil", label: "Perfil", icon: UserIcon },
 ];
 
-export function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-}
 
 /**
  * One navigation landmark for every size:
