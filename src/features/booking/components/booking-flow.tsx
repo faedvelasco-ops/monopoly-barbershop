@@ -29,7 +29,16 @@ type FieldErrors = Partial<Record<"name" | "phone" | "email", string>>;
 
 const ANY = "any";
 
-export function BookingFlow({ data, initialServiceSlug }: { data: BookingPageData; initialServiceSlug?: string }) {
+type BookingFlowProps = {
+  data: BookingPageData;
+  initialServiceSlug?: string;
+  /** Optional details to prefill "Tus datos" (only into empty fields). */
+  initialCustomer?: Customer | null;
+  /** Called after the server confirms a booking (e.g. to remember it on the device). */
+  onConfirmed?: (result: BookingResult) => void;
+};
+
+export function BookingFlow({ data, initialServiceSlug, initialCustomer, onConfirmed }: BookingFlowProps) {
   const { services, barbers, settings } = data;
   const preselected = services.find((s) => s.slug === initialServiceSlug);
 
@@ -121,6 +130,7 @@ export function BookingFlow({ data, initialServiceSlug }: { data: BookingPageDat
   function enterDetails() {
     idempotencyKey.current = crypto.randomUUID();
     setFieldErrors({});
+    if (initialCustomer && !customer.name && !customer.phone && !customer.email) setCustomer(initialCustomer);
     goTo("details");
   }
 
@@ -161,6 +171,7 @@ export function BookingFlow({ data, initialServiceSlug }: { data: BookingPageDat
 
     switch (outcome.kind) {
       case "success":
+        onConfirmed?.(outcome.result);
         setResult(outcome.result);
         goTo("done");
         return;
@@ -573,7 +584,7 @@ function ActionBar({
 }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line/60 bg-canvas/90 backdrop-blur-md md:static md:mt-10 md:border-0 md:bg-transparent md:backdrop-blur-none">
-      <div className="mx-auto flex max-w-3xl gap-3 px-4 py-3 md:px-0 md:py-0">
+      <div className="mx-auto flex max-w-3xl gap-3 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-0 md:py-0">
         {onBack && (
           <button
             type="button"
@@ -620,7 +631,10 @@ function Confirmation({ result, onStartOver }: { result: BookingResult; onStartO
         />
       </dl>
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-        <ButtonLink href="/" size="lg">
+        <ButtonLink href="/mis-citas" size="lg">
+          Ver mis citas
+        </ButtonLink>
+        <ButtonLink href="/" size="lg" variant="secondary">
           Volver al inicio
         </ButtonLink>
         <button

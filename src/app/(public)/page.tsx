@@ -1,154 +1,157 @@
-import { ButtonLink } from "@/components/ui/button-link";
-import { Container } from "@/components/ui/container";
-import { PlaceholderArt } from "@/components/ui/placeholder-art";
-import { SectionHeading } from "@/components/ui/section-heading";
+import Image from "next/image";
+import Link from "next/link";
+import type { ComponentType, SVGProps } from "react";
+import { PageShell } from "@/components/app/page-shell";
+import { ChevronRightIcon, MapPinIcon, PlusIcon, UsersIcon } from "@/components/icons";
+import { PlaceholderNotice } from "@/components/ui/placeholder-notice";
 import { siteConfig } from "@/config/site";
 import { getActiveBarbers, getBusinessHours, getFeaturedServices } from "@/features/catalog/queries";
-import { BarberCard } from "@/features/marketing/components/barber-card";
-import { BookingCta } from "@/features/marketing/components/booking-cta";
+import { Greeting, NextAppointment } from "@/features/device/components/device-sections";
 import { HoursList } from "@/features/marketing/components/hours-list";
 import { ServiceCard } from "@/features/marketing/components/service-card";
 
-const pillars = [
-  { title: "Precisión", text: "Cada corte se adapta a tu tipo de cabello, tu rostro y tu estilo de vida." },
-  { title: "Tiempo respetado", text: "Reserva en línea y llega a tu hora. Tu cita es tuya." },
-  { title: "Ambiente cuidado", text: "Un espacio tranquilo, herramientas limpias y atención sin prisas." },
-];
-
-const gallery = [
-  { subject: "corte terminado, vista lateral", className: "col-span-2 row-span-2" },
-  { subject: "detalle de fade", className: "" },
-  { subject: "arreglo de barba", className: "" },
-  { subject: "interior de la barbería", className: "col-span-2 sm:col-span-1" },
-  { subject: "herramientas de barbería", className: "hidden sm:flex" },
-];
-
 export default async function HomePage() {
-  const { contact } = siteConfig;
-  const [services, barbers, hours] = await Promise.all([
-    getFeaturedServices(),
-    getActiveBarbers(),
-    getBusinessHours(),
-  ]);
+  const [services, barbers, hours] = await Promise.all([getFeaturedServices(), getActiveBarbers(), getBusinessHours()]);
 
+  // grid-cols-[minmax(0,1fr)]: the horizontal rails must scroll, not widen the column (cf. T-021).
   return (
-    <>
-      {/* Hero */}
-      <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_60%_at_85%_0%,rgb(212_176_122/0.14),transparent_70%)]"
+    <PageShell className="grid grid-cols-[minmax(0,1fr)] gap-8">
+      <header>
+        <Greeting />
+      </header>
+
+      {/* Hero card with the main action */}
+      <section
+        aria-label="Reserva rápida"
+        className="grid overflow-hidden rounded-[1.75rem] border border-line/60 bg-black sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-center"
+      >
+        {/* The logo artwork sits on black, so the card uses black to blend its edges. */}
+        <Image
+          src={siteConfig.logo.src}
+          width={siteConfig.logo.width}
+          height={siteConfig.logo.height}
+          alt={`Logo de ${siteConfig.name}`}
+          priority
+          sizes="(min-width: 640px) 18rem, 100vw"
+          className="mx-auto aspect-square w-full max-w-72 object-contain"
         />
-        <Container className="grid items-center gap-12 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
-          <div>
-            <p className="mb-6 text-xs font-medium tracking-[0.3em] text-accent uppercase">
-              Barbería · Reservas en línea
-            </p>
-            <h1
-              id="hero-title"
-              className="font-display text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl lg:text-7xl"
-            >
-              {siteConfig.tagline}
-            </h1>
-            <p className="mt-6 max-w-xl text-lg text-muted text-pretty">{siteConfig.description}</p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/reservar" size="lg">
-                Reservar cita
-              </ButtonLink>
-              <ButtonLink href="/servicios" size="lg" variant="secondary">
-                Ver servicios
-              </ButtonLink>
-            </div>
-          </div>
-          <PlaceholderArt subject="barbero trabajando" monogram="B" className="aspect-4/3 max-h-[34rem] w-full lg:aspect-4/5" />
-        </Container>
+        <div className="p-5 pt-1 sm:p-8">
+          <p className="font-display text-2xl leading-tight tracking-tight text-balance">{siteConfig.tagline}</p>
+          <Link
+            href="/reservar"
+            className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent transition-transform active:scale-[0.98]"
+          >
+            <PlusIcon width={18} height={18} strokeWidth={2.25} />
+            Reservar cita
+          </Link>
+        </div>
       </section>
 
-      {/* Pillars */}
-      <section aria-label="Lo que nos distingue" className="border-y border-line/60 bg-surface/40">
-        <Container className="grid gap-10 py-14 sm:grid-cols-3 lg:py-16">
-          {pillars.map((pillar, i) => (
-            <div key={pillar.title}>
-              <p aria-hidden="true" className="font-display text-sm text-accent">
-                0{i + 1}
-              </p>
-              <h2 className="mt-2 font-display text-xl tracking-tight">{pillar.title}</h2>
-              <p className="mt-2 text-sm text-muted text-pretty">{pillar.text}</p>
-            </div>
+      <NextAppointment />
+
+      {/* Featured services rail */}
+      <section aria-labelledby="servicios-title">
+        <RailHeader id="servicios-title" title="Lo más pedido" href="/servicios" linkLabel="Ver todos los servicios" />
+        <div className="rail -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6">
+          {services.map((service) => (
+            <ServiceCard key={service.id} service={service} className="w-[17rem] shrink-0 snap-start sm:p-6" />
           ))}
-        </Container>
+        </div>
       </section>
 
-      {/* Featured services */}
-      <section aria-labelledby="servicios-title" className="py-20 lg:py-28">
-        <Container>
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <SectionHeading id="servicios-title" eyebrow="Servicios" title="Lo más pedido" />
-            <ButtonLink href="/servicios" variant="secondary" className="self-start sm:self-auto">
-              Ver todos los servicios
-            </ButtonLink>
-          </div>
-          <div className="mt-12 grid gap-4 md:grid-cols-3 md:gap-6">
-            {services.map((service) => (
-              <ServiceCard key={service.id} service={service} />
-            ))}
-          </div>
-        </Container>
+      {/* Quick access */}
+      <section aria-label="Accesos rápidos" className="grid grid-cols-2 gap-3">
+        <QuickLink href="/barberos" icon={UsersIcon} title="Barberos" subtitle={`${barbers.length} en el equipo`} />
+        <QuickLink href="/contacto" icon={MapPinIcon} title="Contacto" subtitle="Ubicación, horario y redes" />
       </section>
 
-      {/* Team */}
-      <section aria-labelledby="equipo-title" className="py-20 lg:py-28">
-        <Container>
-          <SectionHeading
-            id="equipo-title"
-            eyebrow="Equipo"
-            title="Manos expertas"
-            description="Elige a tu barbero de confianza al reservar, o deja que te asignemos el primero disponible."
-          />
-          <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-            {barbers.map((barber) => (
-              <BarberCard key={barber.id} barber={barber} />
-            ))}
-          </div>
-        </Container>
+      {/* Team rail */}
+      <section aria-labelledby="equipo-title">
+        <RailHeader id="equipo-title" title="Manos expertas" href="/barberos" linkLabel="Conocer al equipo" />
+        {/* Focusable so keyboard users can scroll it: its cards have no links (axe scrollable-region-focusable). */}
+        <ul
+          tabIndex={0}
+          aria-label="Equipo (desliza para ver más)"
+          className="rail -mx-4 flex snap-x gap-3 overflow-x-auto rounded-(--radius-card) px-4 pb-1 sm:-mx-6 sm:px-6"
+        >
+          {barbers.map((barber) => {
+            const headingId = `inicio-barbero-${barber.slug}`;
+            const initials = barber.name
+              .split(/\s+/)
+              .map((p) => p[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase();
+            return (
+              <li key={barber.id} className="shrink-0 snap-start">
+                <article aria-labelledby={headingId} className="flex w-36 flex-col items-center rounded-(--radius-card) border border-line/60 bg-surface p-4 text-center">
+                  <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-surface-raised font-display text-xl text-accent">
+                    {initials}
+                  </span>
+                  <h3 id={headingId} className="mt-3 font-medium">
+                    {barber.name}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-muted">{barber.role}</p>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
-      {/* Gallery */}
-      <section aria-labelledby="galeria-title" className="py-20 lg:py-28">
-        <Container>
-          <SectionHeading id="galeria-title" eyebrow="Galería" title="Nuestro trabajo" />
-          <div className="mt-12 grid auto-rows-[9rem] grid-cols-2 gap-3 sm:auto-rows-[12rem] sm:grid-cols-4 sm:gap-4">
-            {gallery.map((item) => (
-              <PlaceholderArt key={item.subject} subject={item.subject} className={item.className} />
-            ))}
-          </div>
-        </Container>
+      {/* Hours and location */}
+      <section aria-labelledby="visita-title" className="rounded-(--radius-card) border border-line/60 bg-surface p-5">
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="visita-title" className="font-display text-xl tracking-tight">
+            Horario y ubicación
+          </h2>
+          <Link href="/contacto" className="flex shrink-0 items-center gap-1 text-sm text-accent">
+            Ver contacto <ChevronRightIcon width={16} height={16} />
+          </Link>
+        </div>
+        <address className="mt-2 text-sm text-muted not-italic">{siteConfig.contact.addressLines.join(", ")}</address>
+        <HoursList windows={hours} className="mt-3 text-sm" />
       </section>
 
-      {/* Visit */}
-      <section aria-labelledby="visita-title" className="py-20 lg:py-28">
-        <Container className="grid gap-12 lg:grid-cols-2">
-          <div>
-            <SectionHeading id="visita-title" eyebrow="Visítanos" title="Horario y ubicación" />
-            <address className="mt-8 text-lg not-italic text-muted">
-              {contact.addressLines.map((line) => (
-                <span key={line} className="block">
-                  {line}
-                </span>
-              ))}
-            </address>
-            <ButtonLink href="/contacto" variant="secondary" className="mt-8">
-              Ver contacto
-            </ButtonLink>
-          </div>
-          <div className="rounded-(--radius-card) border border-line/60 bg-surface p-6 sm:p-8">
-            <h3 className="font-display text-xl tracking-tight">Horario</h3>
-            <HoursList windows={hours} className="mt-4" />
-          </div>
-        </Container>
-      </section>
+      <PlaceholderNotice className="justify-self-start">Servicios, equipo y horario de ejemplo</PlaceholderNotice>
+    </PageShell>
+  );
+}
 
-      <BookingCta />
-    </>
+function RailHeader({ id, title, href, linkLabel }: { id: string; title: string; href: string; linkLabel: string }) {
+  return (
+    <div className="mb-3 flex items-end justify-between gap-4">
+      <h2 id={id} className="font-display text-xl tracking-tight">
+        {title}
+      </h2>
+      <Link href={href} className="flex items-center gap-1 text-sm text-accent">
+        {linkLabel} <ChevronRightIcon width={16} height={16} />
+      </Link>
+    </div>
+  );
+}
+
+function QuickLink({
+  href,
+  icon: Icon,
+  title,
+  subtitle,
+}: {
+  href: string;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  title: string;
+  subtitle: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={"flex flex-col gap-3 rounded-(--radius-card) border border-line/60 bg-surface p-4 transition-colors hover:border-accent/50 active:scale-[0.98]"}
+    >
+      <Icon width={22} height={22} className="text-accent" />
+      <span>
+        <span className="block font-medium">{title}</span>
+        <span className="block text-xs text-muted">{subtitle}</span>
+      </span>
+    </Link>
   );
 }

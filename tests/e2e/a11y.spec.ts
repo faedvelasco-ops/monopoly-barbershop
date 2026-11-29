@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { waitForAnimations } from "../support/layout";
 
 const routes = ["/", "/servicios", "/barberos", "/contacto", "/reservar"];
 
@@ -14,6 +15,7 @@ test.describe("Accesibilidad automática @a11y", () => {
       await page.goto(route);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
+      await waitForAnimations(page);
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
 
       const summary = results.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} nodo(s) — ${v.help}`);

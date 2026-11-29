@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { Container } from "@/components/ui/container";
+import { PageHeader, PageShell } from "@/components/app/page-shell";
 import { PlaceholderNotice } from "@/components/ui/placeholder-notice";
-import { SectionHeading } from "@/components/ui/section-heading";
 import { getActiveServices } from "@/features/catalog/queries";
-import { BookingCta } from "@/features/marketing/components/booking-cta";
 import { ServiceCard } from "@/features/marketing/components/service-card";
 
 export const metadata: Metadata = {
@@ -15,32 +13,22 @@ export default async function ServicesPage() {
   const services = await getActiveServices();
 
   return (
-    <>
-      <Container className="pt-16 pb-8 lg:pt-24">
-        <SectionHeading
-          as="h1"
-          eyebrow="Servicios"
-          title="Servicios"
-          description="Precios finales y duración aproximada de cada servicio. Elige el tuyo y reserva en minutos."
-        />
-        <PlaceholderNotice className="mt-6">Precios y duraciones de ejemplo, pendientes de confirmar</PlaceholderNotice>
-      </Container>
+    <PageShell wide>
+      <PageHeader title="Servicios" subtitle="Precio final y duración aproximada de cada servicio.">
+        <PlaceholderNotice className="mt-4">Precios y duraciones de ejemplo, pendientes de confirmar</PlaceholderNotice>
+      </PageHeader>
 
-      <Container className="pb-8">
-        {services.length === 0 ? (
-          <p className="rounded-(--radius-card) border border-line/60 bg-surface p-8 text-muted">
-            Estamos actualizando nuestro catálogo. Vuelve pronto o contáctanos.
-          </p>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2 md:gap-6">
-            {services.map((service) => (
-              <ServiceCard key={service.id} service={service} />
-            ))}
-          </div>
-        )}
-      </Container>
-
-      <BookingCta />
-    </>
+      {services.length === 0 ? (
+        <p role="status" className="rounded-(--radius-card) border border-line/60 bg-surface p-8 text-muted">
+          Estamos actualizando nuestro catálogo. Vuelve pronto o contáctanos.
+        </p>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+          {services.map((service) => (
+            <ServiceCard key={service.id} service={service} />
+          ))}
+        </div>
+      )}
+    </PageShell>
   );
 }

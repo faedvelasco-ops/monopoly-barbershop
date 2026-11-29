@@ -76,3 +76,23 @@ No codificar precios, duraciones ni horarios ficticios como si fueran datos real
 Regresiones de la auditoría: DC-01/E1 (`tests/api/integrity.spec.ts` y `admin.spec.ts`: misma persona por teléfono no altera al cliente ni a su historial), DC-02/E2 (`integrity.spec.ts`: completar una cita futura se rechaza y una cita completada sigue ocupando su horario; `admin.spec.ts`: la UI no ofrece completar una cita futura; `status.test.ts`: regla en TS).
 
 Comprobaciones adicionales: autorización del panel sin pasar por la UI (usuario sin rol, anónimo, registro público bloqueado, rol retirado en caliente, redirección abierta, cierre de sesión solo en un dispositivo); accesibilidad WCAG 2.1 AA con axe (`a11y.spec.ts` y pasos de reserva), RLS y permisos con la clave pública (`security.spec.ts`), y resaltado visual de la selección.
+
+## Rediseño como app (criterios de aceptación)
+
+`tests/e2e/app-shell.spec.ts` (tag `@app`), en 4 tamaños de pantalla:
+
+| Criterio | Prueba |
+|---|---|
+| AC-1 barra inferior fija al desplazarse | Posición idéntica antes y después del scroll, anclada al borde inferior (< 1024 px) |
+| AC-2 los cinco elementos navegan | Inicio, Mis citas, Servicios, Perfil y Reservar: URL, h1, `aria-current` y sin overflow |
+| AC-3 el botón central abre el flujo existente | Paso 1 de 4, sin barra de pestañas y con botón de cerrar; también por teclado |
+| AC-4/AC-5 reserva completa y citas visibles | Reserva desde el botón central → cita en BD → aparece en Mis citas y como próxima en Inicio |
+| AC-6 datos del cliente | Perfil: guardar, persistir tras recargar, saludo, prellenado del flujo, borrar; validación |
+| AC-7 autenticación sin regresiones | `admin.spec.ts` y `admin-security.spec.ts` completos + enlace "Acceso para el personal" |
+| AC-8 sin errores de consola | `console.error` y `pageerror` vacíos al recorrer las 5 secciones |
+| AC-9 móvil y escritorio | Barra lateral a partir de 1024 px y contenido a su derecha |
+| AC-10 contenido no oculto | El último elemento de Inicio, Perfil y Servicios queda por encima de la barra tras el scroll |
+| Pie académico (D-019) | Con `NEXT_PUBLIC_ACADEMIC_FOOTER=1` (en el build y en el proceso de pruebas): visible con sus 4 datos y el logo, por encima de la barra y sin overflow. Sin la variable: no existe. Nunca dentro de `/reservar` |
+| Accesibilidad | axe WCAG 2.1 AA en Mis citas y Perfil (y en las páginas públicas en `a11y.spec.ts`) |
+
+`smoke.spec.ts` se adaptó: TC-002 navega con la nueva barra (Contacto, desde los accesos rápidos de Inicio). Las pruebas del menú hamburguesa, que ya no existe, se sustituyeron por AC-1, AC-2, AC-3 y la de teclado.

@@ -7,7 +7,7 @@ import { moveToStartedNow } from "../support/appointments";
 import { bookingPayload, customer, upcomingSundays } from "../support/builders";
 import { query } from "../support/db";
 import { expect, test, type TestFixtures } from "../support/fixtures";
-import { expectNoHorizontalOverflow } from "../support/layout";
+import { expectNoHorizontalOverflow, waitForAnimations } from "../support/layout";
 import { getSeedService } from "../support/seed";
 import { ADMIN_STORAGE_STATE, ADMIN_USER, STAFF_USER, TEST_PASSWORD, ensureUser } from "../support/users";
 
@@ -261,10 +261,12 @@ test.describe("Agenda @admin", () => {
   test("UX-004 agenda y detalle sin violaciones WCAG detectables", async ({ page, request, createBarber, settings }, testInfo) => {
     test.skip(!["mobile-360", "desktop-1440"].includes(testInfo.project.name), "solo en 360 y 1440");
     const day = await seedDay({ request, createBarber, settings });
-    const violations = async () =>
-      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations.map(
+    const violations = async () => {
+      await waitForAnimations(page);
+      return (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations.map(
         (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
       );
+    };
 
     await page.goto(day.url);
     await expect(page.getByRole("list", { name: "Citas del día" })).toBeVisible();

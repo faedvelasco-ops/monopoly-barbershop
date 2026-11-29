@@ -5,7 +5,7 @@ import { BookingPage } from "../pages/booking-page";
 import { bookingPayload, uniquePhone, upcomingSundays } from "../support/builders";
 import { query } from "../support/db";
 import { expect, test } from "../support/fixtures";
-import { expectNoHorizontalOverflow } from "../support/layout";
+import { expectNoHorizontalOverflow, waitForAnimations } from "../support/layout";
 import { getSeedService } from "../support/seed";
 
 const SERVICE = "Corte clásico";
@@ -29,9 +29,10 @@ test.describe("Flujo de reserva @booking", () => {
     // The date strip scrolls on its own; the page must not (regression: fieldset min-content width).
     await expect(booking.dateOption(sunday)).toBeVisible();
     await expectNoHorizontalOverflow(page);
-    // The first open day is pre-selected and scrolled into view within the strip.
-    await expect(booking.dateOption(sunday)).toBeChecked();
-    await expect(booking.dateOption(sunday)).toBeInViewport({ ratio: 0.9 });
+    // The first open day is pre-selected and scrolled into view within the strip. It is not
+    // necessarily `sunday` (which skips the next two days): on Saturdays it is tomorrow.
+    await expect(booking.firstOpenDateOption).toBeChecked();
+    await expect(booking.firstOpenDateOption).toBeInViewport({ ratio: 0.9 });
     await booking.chooseDateTime(sunday, "10:00");
     await expectNoHorizontalOverflow(page);
 
@@ -58,6 +59,8 @@ test.describe("Flujo de reserva @booking", () => {
     await booking.open();
     await booking.chooseService(SERVICE);
     await booking.chooseBarber(barber.name);
+    // Chosen explicitly: the pre-selected day depends on today's date (tomorrow on Saturdays).
+    await booking.dateOption(sunday).check();
     await booking.timeOption("10:00").check();
 
     // The visual state lives on the <label> wrapping each radio.
@@ -162,10 +165,12 @@ test.describe("Flujo de reserva @booking", () => {
     const barber = await createBarber({ opens: "09:00", closes: "12:00" });
     const [sunday] = upcomingSundays(settings.time_zone, settings.max_advance_days);
     const booking = new BookingPage(page);
-    const axe = async () =>
-      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations.map(
+    const axe = async () => {
+      await waitForAnimations(page);
+      return (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations.map(
         (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
       );
+    };
 
     await booking.open();
     await booking.chooseService(SERVICE);

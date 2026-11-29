@@ -6,8 +6,10 @@
 import type { ContactInfo } from "@/features/catalog/types";
 
 export const siteConfig = {
-  /** PLACEHOLDER — commercial name pending (OPEN_QUESTIONS #18). */
-  name: "Barbería Studio",
+  /** Commercial name confirmed by the client (OPEN_QUESTIONS #18). */
+  name: "Monopoly's Barbershop",
+  /** Client-supplied logo: public/icons/Monopolys logo.jpeg minus its stray grey last pixel row. */
+  logo: { src: "/brand/monopoly-logo.jpg", width: 554, height: 552 },
   shortName: "Barbería",
   /** PLACEHOLDER — tagline pending client approval. */
   tagline: "Cortes de precisión. Experiencia premium.",
@@ -19,25 +21,17 @@ export const siteConfig = {
   numberLocale: "es-MX",
   /** PLACEHOLDER — default country calling code for phones typed without one. */
   defaultCallingCode: "52",
-  /** PLACEHOLDER — contact data pending (OPEN_QUESTIONS #21). */
+  /** Contact data from the client (OPEN_QUESTIONS #21). */
   contact: {
-    addressLines: ["Calle Ejemplo 123", "Colonia Centro, Ciudad"],
-    mapsQuery: "Calle Ejemplo 123, Colonia Centro",
-    phone: "+52 55 0000 0000",
-    whatsapp: "525500000000",
-    instagram: "barberia.ejemplo",
+    addressLines: ["Av. Francisco Silva Romero 90, San Juan", "45500 San Pedro Tlaquepaque, Jal."],
+    mapsQuery: "Monopoly's Barbershop, Av. Francisco Silva Romero 90, San Juan, 45500 San Pedro Tlaquepaque, Jal.",
+    phone: "+52 33 3385 1597",
+    /** Same number as the phone, confirmed by the client. */
+    whatsapp: "523333851597",
+    instagram: "monopolybarbershopp",
   } satisfies ContactInfo,
   // The business time zone and booking rules live in the database
   // (public.booking_settings), not here.
 } as const;
 
-export type NavItem = { label: string; href: string };
-
-export const mainNav: readonly NavItem[] = [
-  { label: "Inicio", href: "/" },
-  { label: "Servicios", href: "/servicios" },
-  { label: "Barberos", href: "/barberos" },
-  { label: "Contacto", href: "/contacto" },
-];
-
-export const bookingCta: NavItem = { label: "Reservar cita", href: "/reservar" };
+// App navigation lives in src/components/app/app-nav.tsx (APP_NAV).

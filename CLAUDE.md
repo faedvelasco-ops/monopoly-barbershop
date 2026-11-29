@@ -90,6 +90,9 @@ No intentes implementar toda la plataforma en una sola respuesta.
 - Los tests de API crean sus datos con el fixture `createBarber` (`tests/support/fixtures.ts`). No mutes datos del seed en los tests.
 - Toda reserva de test con `barberId: "any"` debe usar el fixture `anyBarberWindow` (franja reservada del domingo 22:00–23:59, exclusiva entre workers). `createBarber` no permite horarios en esa franja (DC-14).
 - No ejecutes la suite contra la misma BD mientras alguien usa la app (por ejemplo, `next dev` y reservas manuales): las pruebas asumen datos controlados.
+- Localiza los campos de formulario con `getByRole("textbox", { name })`, no con `getByLabel`: las pantallas visitadas quedan ocultas en el DOM y `getByLabel` también las encuentra.
+- Para nombres con caracteres especiales en locators de "empieza por", usa `startsWith()` de `tests/support/layout.ts` (escapa el texto; "Corte + barba" rompía un `RegExp` sin escapar).
+- Navegación pública: `AppNav` en `src/components/app/app-nav.tsx`, con su page object en `tests/pages/app-nav.ts`. Las pantallas que no son pestañas (Barberos, Contacto) se alcanzan desde los accesos rápidos de Inicio y desde Perfil.
 - Revisa la salida `[WebServer]` de Playwright: los tests pueden pasar aunque el servidor registre errores (pasó con `Date.now()` en el prerender del panel).
 - Para textos que también aparecen dentro de botones, usa `getByText(…, { exact: true })`: por defecto busca una subcadena sin distinguir mayúsculas ("Completada" coincide con "Marcar completada").
 - Los tests del panel reutilizan la sesión de `tests/.auth/admin.json` (proyecto `setup`). No cierres esa sesión en un test; si necesitas probar "Salir", inicia una sesión propia.

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Container } from "@/components/ui/container";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { BookingFlow } from "@/features/booking/components/booking-flow";
+import { PageHeader, PageShell } from "@/components/app/page-shell";
+import { BookingFlowOnDevice } from "@/features/device/components/booking-flow-on-device";
 import { getBookingPageData } from "@/features/booking/server/booking-page-data";
 
 export const metadata: Metadata = {
@@ -12,19 +11,19 @@ export const metadata: Metadata = {
 
 export default function BookingPage({ searchParams }: PageProps<"/reservar">) {
   return (
-    <Container className="max-w-3xl pt-12 lg:pt-20">
-      <SectionHeading as="h1" eyebrow="Reserva en línea" title="Reservar cita" className="mb-10" />
+    <PageShell>
+      <PageHeader title="Reservar cita" />
       <Suspense fallback={<BookingSkeleton />}>
         <BookingLoader searchParams={searchParams} />
       </Suspense>
-    </Container>
+    </PageShell>
   );
 }
 
 async function BookingLoader({ searchParams }: Pick<PageProps<"/reservar">, "searchParams">) {
   const [data, params] = await Promise.all([getBookingPageData(), searchParams]);
   const servicio = typeof params.servicio === "string" ? params.servicio : undefined;
-  return <BookingFlow data={data} initialServiceSlug={servicio} />;
+  return <BookingFlowOnDevice data={data} initialServiceSlug={servicio} />;
 }
 
 function BookingSkeleton() {

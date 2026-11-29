@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { SiteNav } from "../pages/site-nav";
-import { expectNoHorizontalOverflow, isMobileViewport } from "../support/layout";
+import { AppNav } from "../pages/app-nav";
+import { expectNoHorizontalOverflow } from "../support/layout";
 
 test.describe("Shell del sitio @smoke", () => {
   test("TC-001 la home carga con título y CTA de reserva", async ({ page }) => {
@@ -8,7 +8,7 @@ test.describe("Shell del sitio @smoke", () => {
     expect(response?.ok()).toBe(true);
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    // First CTA in reading order is the hero one; the closing banner repeats it.
+    // First CTA in reading order is the hero card one.
     await expect(page.getByRole("main").getByRole("link", { name: "Reservar cita" }).first()).toBeVisible();
   });
 
@@ -21,10 +21,10 @@ test.describe("Shell del sitio @smoke", () => {
   for (const { label, path, heading } of [
     { label: "Servicios", path: "/servicios", heading: "Servicios" },
     { label: "Contacto", path: "/contacto", heading: "Contacto" },
-  ]) {
+  ] as const) {
     test(`TC-002 navega a ${label}`, async ({ page }) => {
       await page.goto("/");
-      await new SiteNav(page).goTo(label);
+      await new AppNav(page).goTo(label);
 
       await expect(page).toHaveURL(path);
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
@@ -34,11 +34,8 @@ test.describe("Shell del sitio @smoke", () => {
 
   test("el enlace activo se marca con aria-current", async ({ page }) => {
     await page.goto("/servicios");
-    const nav = new SiteNav(page);
-    if (isMobileViewport(page)) await nav.openMobileMenu();
-    const scope = isMobileViewport(page) ? nav.mobileMenu : nav.primaryNav;
 
-    await expect(scope.getByRole("link", { name: "Servicios", exact: true })).toHaveAttribute(
+    await expect(new AppNav(page).tab("Servicios")).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -51,35 +48,6 @@ test.describe("Shell del sitio @smoke", () => {
   });
 });
 
-test.describe("Menú móvil @smoke", () => {
-  test.beforeEach(({ page }) => {
-    test.skip(!isMobileViewport(page), "solo aplica a viewports móviles");
-  });
-
-  test("abre, expone aria-expanded y cierra con Escape", async ({ page }) => {
-    await page.goto("/");
-    const nav = new SiteNav(page);
-
-    await expect(nav.primaryNav).toBeHidden();
-    // The header CTA moves into the menu on mobile to keep the bar uncluttered.
-    await expect(page.getByRole("banner").getByRole("link", { name: "Reservar cita" })).toBeHidden();
-    await expect(nav.menuButton).toHaveAttribute("aria-expanded", "false");
-
-    await nav.openMobileMenu();
-    await expect(nav.menuButton).toHaveAttribute("aria-expanded", "true");
-    await expectNoHorizontalOverflow(page);
-
-    await page.keyboard.press("Escape");
-    await expect(nav.mobileMenu).toBeHidden();
-    await expect(nav.menuButton).toHaveAttribute("aria-expanded", "false");
-  });
-
-  test("se cierra al elegir un destino", async ({ page }) => {
-    await page.goto("/");
-    const nav = new SiteNav(page);
-    await nav.goTo("Contacto");
-
-    await expect(page).toHaveURL("/contacto");
-    await expect(nav.mobileMenu).toBeHidden();
-  });
-});
+// The hamburger menu was replaced by the app tab bar / sidebar (UX redesign);
+// its coverage (visibility per viewport, active state, keyboard access) moved
+// to tests/e2e/app-shell.spec.ts.

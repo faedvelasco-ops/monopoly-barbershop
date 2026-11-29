@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { formatLongDate } from "@/features/booking/format";
+import { startsWith } from "../support/layout";
 
 /** The /reservar wizard. Every interaction goes through accessible roles and names. */
 export class BookingPage {
@@ -28,19 +29,24 @@ export class BookingPage {
   }
 
   async chooseService(name: string) {
-    await this.page.getByRole("radio", { name: new RegExp(`^${name}`) }).check();
+    await this.page.getByRole("radio", { name: startsWith(name) }).check();
     await this.continueButton.click();
     await expect(this.stepHeading("¿Con quién?")).toBeVisible();
   }
 
   async chooseBarber(name: string) {
-    await this.page.getByRole("radio", { name: new RegExp(`^${name}`) }).check();
+    await this.page.getByRole("radio", { name: startsWith(name) }).check();
     await this.continueButton.click();
     await expect(this.stepHeading("Elige día y hora")).toBeVisible();
   }
 
   dateOption(date: string) {
     return this.page.getByRole("radio", { name: formatLongDate(date), exact: true });
+  }
+
+  /** The first enabled day in the strip: the one the wizard pre-selects (D-014). */
+  get firstOpenDateOption() {
+    return this.page.getByRole("group", { name: "Día" }).getByRole("radio", { disabled: false }).first();
   }
 
   timeOption(time: string) {
@@ -55,8 +61,9 @@ export class BookingPage {
   }
 
   async fillDetails(customer: { name: string; phone: string; email?: string }) {
-    await this.page.getByLabel("Nombre").fill(customer.name);
-    await this.page.getByLabel("Teléfono").fill(customer.phone);
-    if (customer.email) await this.page.getByLabel("Correo (opcional)").fill(customer.email);
+    // By role (visible only): other visited screens may stay hidden in the DOM (Cache Components).
+    await this.page.getByRole("textbox", { name: "Nombre" }).fill(customer.name);
+    await this.page.getByRole("textbox", { name: "Teléfono" }).fill(customer.phone);
+    if (customer.email) await this.page.getByRole("textbox", { name: "Correo (opcional)" }).fill(customer.email);
   }
 }

@@ -72,6 +72,29 @@
   }
 }
 
+/* Subtle screen entrance for app pages (disabled by the reduced-motion rule below). */
+@keyframes app-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.app-page {
+  animation: app-page-in 0.28s var(--ease-premium) both;
+}
+
+/* Horizontal card rails: scroll without a visible scrollbar. */
+.rail {
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -17,6 +17,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#0b0b0c",
   colorScheme: "dark",
+  // Lets content use env(safe-area-inset-*) under notches and home indicators (installed PWA).
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
