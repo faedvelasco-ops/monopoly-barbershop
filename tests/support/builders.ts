@@ -12,8 +12,8 @@ export function customer(overrides: Partial<{ name: string; phone: string; email
 }
 
 /**
- * Sundays (business-wide closed day in the seed) that are bookable: at least
- * two days ahead (clear of min advance) and within maxAdvanceDays.
+ * Sundays that are bookable: at least two days ahead (clear of min advance)
+ * and within maxAdvanceDays. Test barbers work only on Sundays (createBarber).
  */
 export function upcomingSundays(timeZone: string, maxAdvanceDays: number, now = new Date()): LocalDate[] {
   const today = localDateOf(now, timeZone);

@@ -17,8 +17,8 @@ insert into public.barbers (slug, display_name, role_title, bio, specialties, ac
   ('barbero-c', 'Barbero C', 'Barba y afeitado',      'Perfil de ejemplo. Aquí irá una breve presentación del barbero.', '{Barba,"Toalla caliente"}', true,  30),
   ('barbero-inactivo', 'Barbero inactivo', 'No publicado', 'Ejemplo de perfil desactivado: nunca debe mostrarse.', '{}', false, 99);
 
--- Business-wide hours: Mon–Fri 10:00–20:00, Sat 09:00–18:00, Sun closed.
+-- Business-wide hours, confirmed by the client (29/11/2026): every day 08:00–22:00.
+-- Must not close after 22:00 on Sunday: 22:00–23:59 is reserved for "any barber"
+-- tests (DC-14, tests/support/fixtures.ts ANY_BARBER_WINDOW).
 insert into public.opening_hours (barber_id, weekday, opens_at, closes_at)
-select null::uuid, d, time '10:00', time '20:00' from generate_series(1, 5) as d
-union all
-select null::uuid, 6, time '09:00', time '18:00';
+select null::uuid, d, time '08:00', time '22:00' from generate_series(0, 6) as d;

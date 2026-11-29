@@ -52,8 +52,9 @@ export function summarizeHours(windows: readonly OpeningWindow[]): HoursRow[] {
 
     const first = WEEK_ORDER[groupStart];
     const last = WEEK_ORDER[i - 1];
+    const wholeWeek = groupStart === 0 && i === WEEK_ORDER.length;
     rows.push({
-      label: first === last ? WEEKDAY_LONG[first] : `${WEEKDAY_SHORT[first]} – ${WEEKDAY_SHORT[last]}`,
+      label: wholeWeek ? "Todos los días" : first === last ? WEEKDAY_LONG[first] : `${WEEKDAY_SHORT[first]} – ${WEEKDAY_SHORT[last]}`,
       hours: prev ?? "Cerrado",
       closed: prev === null,
     });

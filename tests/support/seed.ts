@@ -1,3 +1,5 @@
+import { summarizeHours } from "@/features/catalog/format";
+import type { Weekday } from "@/features/availability/types";
 import { query } from "./db";
 
 /** Seeded catalog (supabase/seed.sql), read from the DB so tests never hard-code it. */
@@ -24,4 +26,12 @@ export async function getBookingSettings() {
     "select time_zone, min_advance_minutes, max_advance_days, buffer_minutes from booking_settings",
   );
   return row;
+}
+
+/** Business-wide hours as the site shows them ("Todos los días 08:00 – 22:00"). */
+export async function getSeedHoursRows() {
+  const rows = await query<{ weekday: number; opens: string; closes: string }>(
+    "select weekday, to_char(opens_at, 'HH24:MI') as opens, to_char(closes_at, 'HH24:MI') as closes from opening_hours where barber_id is null",
+  );
+  return summarizeHours(rows.map((r) => ({ ...r, weekday: r.weekday as Weekday })));
 }

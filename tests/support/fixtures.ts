@@ -14,7 +14,8 @@ export interface TestBarber {
  * Sunday time window reserved for "any barber" tests (DC-14).
  * "Any barber" considers every active barber, so a test booking with it could
  * land on a barber owned by a parallel test. Regular test barbers must close
- * at or before 22:00 (enforced below); the seed barbers are closed on Sunday.
+ * at or before 22:00 (enforced below), and so must every other Sunday schedule,
+ * including the business-wide hours the seed barbers use (checked below).
  * Inside this window the only candidates are the barbers of the single test
  * holding the window lock.
  */
@@ -85,6 +86,17 @@ export const test = base.extend<TestFixtures>({
     await lock.query("select pg_advisory_lock(hashtextextended($1, 0))", [ANY_BARBER_LOCK]);
     const created: string[] = [];
     try {
+      // Holding the lock, no window barber exists: any Sunday row past 22:00 would
+      // let "any barber" pick someone else's barber (flaky, not a product bug).
+      const intruders = await query<{ barber_id: string | null; closes_at: string }>(
+        "select barber_id, closes_at::text from opening_hours where weekday = 0 and closes_at > $1",
+        [ANY_BARBER_WINDOW.opens],
+      );
+      if (intruders.length > 0) {
+        throw new Error(
+          `anyBarberWindow: Sunday hours overlap the reserved window (${ANY_BARBER_WINDOW.opens}–${ANY_BARBER_WINDOW.closes}): ${JSON.stringify(intruders)}. Business-wide hours must close by ${ANY_BARBER_WINDOW.opens} on Sunday.`,
+        );
+      }
       await use({
         createBarber: async () => {
           const barber = await insertBarber(ANY_BARBER_WINDOW.opens, ANY_BARBER_WINDOW.closes);

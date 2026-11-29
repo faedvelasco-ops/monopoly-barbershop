@@ -32,6 +32,15 @@ describe("summarizeHours", () => {
     ]);
   });
 
+  it("says 'Todos los días' when the whole week shares one schedule", () => {
+    const windows: OpeningWindow[] = ([0, 1, 2, 3, 4, 5, 6] as const).map((weekday) => ({ weekday, opens: "08:00", closes: "22:00" }));
+    expect(summarizeHours(windows)).toEqual([{ label: "Todos los días", hours: "08:00 – 22:00", closed: false }]);
+  });
+
+  it("a week with no hours at all reads 'Todos los días: Cerrado'", () => {
+    expect(summarizeHours([])).toEqual([{ label: "Todos los días", hours: "Cerrado", closed: true }]);
+  });
+
   it("shows split days in chronological order regardless of input order", () => {
     const windows: OpeningWindow[] = [
       { weekday: 1, opens: "16:00", closes: "20:00" },

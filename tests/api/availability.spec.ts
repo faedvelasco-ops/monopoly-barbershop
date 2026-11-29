@@ -38,14 +38,30 @@ test.describe("GET /api/availability @booking", () => {
     expect(times).toEqual(["10:15"]);
   });
 
-  test("un día cerrado no ofrece horarios para los barberos del seed", async ({ request, settings }) => {
+  test("un día sin horario no ofrece horarios", async ({ request, createBarber, settings }) => {
+    const barber = await createBarber(); // works Sundays only
     const service = await getSeedService("corte-clasico");
+    const [sunday] = upcomingSundays(settings.time_zone, settings.max_advance_days);
+    const monday = addDays(sunday, 1);
+
+    const response = await request.get("/api/availability", { params: { service: service.id, barber: barber.id, date: monday } });
+
+    expect(response.status()).toBe(200);
+    expect(((await response.json()) as AvailabilityResponse).slots).toEqual([]);
+  });
+
+  test("un barbero sin horario propio usa el del negocio (todos los días 08:00–22:00)", async ({ request, settings }) => {
+    const service = await getSeedService("corte-clasico"); // 45 min
     const [seedBarber] = (await getSeedBarbers()).filter((b) => b.active);
     const [sunday] = upcomingSundays(settings.time_zone, settings.max_advance_days);
 
     const response = await request.get("/api/availability", { params: { service: service.id, barber: seedBarber.id, date: sunday } });
+    const times = ((await response.json()) as AvailabilityResponse).slots.map((s) => s.time);
 
-    expect(((await response.json()) as AvailabilityResponse).slots).toEqual([]);
+    // Not exact: someone may hold a real booking with a seed barber. Every slot must
+    // fit in the business hours (last 45-min start is 21:15), and some must exist.
+    expect(times.length).toBeGreaterThan(0);
+    expect(times.every((t) => t >= "08:00" && t <= "21:15")).toBe(true);
   });
 
   test("TC-008 una fecha pasada no ofrece horarios", async ({ request, createBarber, settings }) => {

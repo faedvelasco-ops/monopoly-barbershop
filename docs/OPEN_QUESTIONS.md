@@ -27,7 +27,7 @@ No asumir respuestas. Registrar acuerdos y actualizar requisitos cuando se confi
 18. ¿Cuál es el nombre comercial exacto? → **Respondida (29/11/2026):** Monopoly's Barbershop.
 19. ¿Existe logotipo y paleta de colores? → **Logotipo recibido (29/11/2026)**, `public/icons/Monopolys logo.jpeg`. Paleta: se mantiene la del sitio.
 20. ¿El cliente proporcionará fotografías propias y autorizadas?
-21. ¿Qué dirección, teléfono, WhatsApp y redes deben mostrarse? → **Respondida (29/11/2026):** Av. Francisco Silva Romero 90, San Juan, 45500 San Pedro Tlaquepaque, Jal.; tel. 33 3385 1597; Instagram @monopolybarbershopp. WhatsApp: el mismo número.
+21. ¿Qué dirección, teléfono, WhatsApp y redes deben mostrarse? → **Respondida (29/11/2026):** Av. Francisco Silva Romero 90, San Juan, 45500 San Pedro Tlaquepaque, Jal.; tel. 33 3385 1597; Instagram @monopolybarbershopp. WhatsApp: el mismo número. Horario: todos los días de 08:00 a 22:00 (D-021).
 22. ¿Qué sitios considera como referencia adicional?
 23. ¿Qué páginas/secciones son indispensables para el cliente?
 

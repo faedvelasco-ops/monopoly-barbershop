@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { siteConfig } from "@/config/site";
 import { formatDuration, formatPrice } from "@/features/catalog/format";
 import { expectNoHorizontalOverflow } from "../support/layout";
-import { getSeedBarbers, getSeedServices } from "../support/seed";
+import { getSeedBarbers, getSeedHoursRows, getSeedServices } from "../support/seed";
 
 // Expectations come from the seeded database (supabase/seed.sql).
 // Assertions target seed rows by name: API tests create temporary barbers in
@@ -79,7 +79,8 @@ test.describe("Home @catalog", () => {
   test("muestra el horario y los barberos", async ({ page }) => {
     const [firstBarber] = (await getSeedBarbers()).filter((b) => b.active);
     await page.goto("/");
-    await expect(page.getByRole("region", { name: "Horario y ubicación" }).getByText("Cerrado")).toBeVisible();
+    const hours = page.getByRole("region", { name: "Horario y ubicación" });
+    for (const row of await getSeedHoursRows()) await expect(hours).toContainText(`${row.label}${row.hours}`);
     await expect(
       page.getByRole("region", { name: "Manos expertas" }).getByRole("article", { name: firstBarber.display_name, exact: true }),
     ).toBeVisible();
@@ -94,7 +95,9 @@ test.describe("Contacto @catalog", () => {
 
     await expect(main.getByRole("link", { name: /^\+\d[\d\s]+$/ })).toHaveAttribute("href", /^tel:\+\d+$/);
     await expect(main.getByRole("link", { name: /whatsapp/i })).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+$/);
-    await expect(main.getByRole("region", { name: "Horario" })).toContainText("Lun – Vie");
+    for (const row of await getSeedHoursRows()) {
+      await expect(main.getByRole("region", { name: "Horario" })).toContainText(`${row.label}${row.hours}`);
+    }
     await expectNoHorizontalOverflow(page);
   });
 });
